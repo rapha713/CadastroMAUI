@@ -5,8 +5,80 @@
              x:Class="CadastroClientes.Views.OrdemServicoPage"
              Shell.NavBarIsVisible="False"
              Title="Ordem de Serviço">
-    
     <ContentPage.Resources>
+
+        <DataTemplate x:Key="TemplateTabela">
+            <VerticalStackLayout>
+                <Grid ColumnDefinitions="{StaticResource ColunasTabela}" Padding="10,8" ColumnSpacing="0">
+                    <Label Grid.Column="0" Text="{Binding OS}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="0" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="1" Text="{Binding Nome}" VerticalOptions="Center" TextColor="#000"
+                           LineBreakMode="TailTruncation" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="1" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="2" Text="{Binding Telefone, Converter={StaticResource MascaraConverter}, ConverterParameter=Telefone}"
+                           HorizontalOptions="Center" VerticalOptions="Center" TextColor="#000" />
+                    <BoxView Grid.Column="2" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="3" Text="{Binding MarcaAparelhoTexto}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="3" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="4" Text="{Binding Andamento}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="4" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="5" Text="{Binding DtaEmissao, Converter={StaticResource MascaraConverter}, ConverterParameter=Data}" 
+                           HorizontalOptions="Center" VerticalOptions="Center" TextColor="#000" />
+                    <BoxView Grid.Column="5" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <HorizontalStackLayout Grid.Column="6" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
+
+                        <Button Text="Imprimir" Margin="-5,0,-5,0" Style="{StaticResource BotaoImprimir}" Clicked="btnImprimirClicked" />
+                    </HorizontalStackLayout>
+                </Grid>
+                <BoxView HeightRequest="2" Color="#E2E8F0" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TemplateCard">
+            <Border Style="{StaticResource CardCliente}" Margin="0,0,0,10">
+                <Grid ColumnDefinitions="*,Auto"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                  ColumnSpacing="10"
+                  RowSpacing="5">
+
+                    <Label Grid.Row="0" Grid.Column="0"
+                       Text="{Binding Nome}"
+                       Style="{StaticResource TextoCardPrincipal}"
+                       FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+
+                    <Label Grid.Row="0" Grid.Column="1"
+                       Text="{Binding OS, StringFormat='OS {0}'}"
+                       FontAttributes="Bold" TextColor="#16315e" />
+
+                    <Label Grid.Row="1" Grid.ColumnSpan="2"
+                       Text="{Binding MarcaAparelhoTexto}" TextColor="#475569" />
+
+                    <Label Grid.Row="2" Grid.ColumnSpan="2"
+                       Text="{Binding Telefone, Converter={StaticResource MascaraConverter}, ConverterParameter=Telefone}"
+                       TextColor="#475569" />
+
+                    <Label Grid.Row="3" Grid.Column="0"
+                       Text="{Binding Andamento}" FontAttributes="Bold" TextColor="#0F172A" />
+
+                    <Label Grid.Row="3" Grid.Column="1"
+                       Text="{Binding DtaEmissao, Converter={StaticResource MascaraConverter}, ConverterParameter=Data}"
+                       TextColor="#475569" />
+
+                    <HorizontalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="8" Margin="0,8,0,0">
+                        <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
+                        <Button Text="Imprimir" Style="{StaticResource BotaoImprimir}" Clicked="btnImprimirClicked" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <Style x:Key="BordaMenu" TargetType="Border">
             <Setter Property="Stroke" Value="#c9c9c9" />
             <Setter Property="StrokeThickness" Value="1" />
@@ -53,7 +125,9 @@
             <ColumnDefinition Width="100" />
             <ColumnDefinition Width="200" />
         </ColumnDefinitionCollection>
+
     </ContentPage.Resources>
+
 
     <Grid x:Name="Raiz">
 
@@ -64,10 +138,10 @@
             RowSpacing="24"
             BackgroundColor="#16315e">
 
-            <Grid Grid.Row="0" RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="Auto, 3*, *, Auto" ColumnSpacing="10" RowSpacing="12">
+            <Grid Grid.Row="0" RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="Auto, 3*, *, Auto" ColumnSpacing="10" RowSpacing="12" x:Name="GridMenu">
 
                 <!-- Linha 0 -->
-                <Image
+                <Image  
                     x:Name="Logo"
                     Grid.Row="0"
                     Grid.Column="0"
@@ -82,6 +156,7 @@
                 </Border>
 
                 <Label
+                    x:Name="lblFiltro"
                     Grid.Row="1"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
@@ -90,7 +165,7 @@
                     FontAttributes="Bold"
                     TextColor="White" />
 
-                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource BordaCampo}">
+                <Border x:Name="cFiltroTipo" Grid.Row="2" Grid.Column="0" Style="{StaticResource BordaCampo}">
                     <Picker x:Name="pFiltros"
                             Style="{StaticResource PickerCampo}"
                             Title="Filtrar por..."
@@ -107,12 +182,12 @@
                     </Picker>
                 </Border>
 
-                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource BordaCampo}" >
+                <Border x:Name="cFiltroTexto" Grid.Row="2" Grid.Column="1" Style="{StaticResource BordaCampo}">
                     <Entry x:Name="eFiltros" Style="{StaticResource EntryCampo}" Placeholder="Digite para pesquisar..." TextChanged="OnFiltroTextoChanged" />
                 </Border>
 
-                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource BordaCampo}">
-                    <Picker x:Name="pFiltrosAndamento" 
+                <Border x:Name="cFiltroAndamento" Grid.Row="2" Grid.Column="2" Style="{StaticResource BordaCampo}">
+                    <Picker x:Name="pFiltrosAndamento"
                             Style="{StaticResource PickerCampo}"
                             Title="Exibir apenas..."
                             TitleColor="#94A3B8"
@@ -136,7 +211,7 @@
 
                 <Border x:Name="cBotaoImprimirFiltrados" Grid.Row="2" Grid.Column="4" Style="{StaticResource BordaMenu}" 
                     HorizontalOptions="End" VerticalOptions="Center">
-                    <Button Text="Imprimir OS filtradas" FontAttributes="Bold" Style="{StaticResource BotaoMenu}" Clicked="btnImpressoFiltradas" />
+                    <Button x:Name="btnImprimirFiltradas" Text="Imprimir OS filtradas" FontAttributes="Bold" Style="{StaticResource BotaoMenu}" Clicked="btnImpressoFiltradas" />
                 </Border>
             </Grid>
 
@@ -147,69 +222,31 @@
                 StrokeThickness="1"
                 Padding="20">
 
-                <Grid RowDefinitions="Auto,*" RowSpacing="0">
+                <Grid RowDefinitions="Auto,*" RowSpacing="0" x:Name="GridOS">
 
                     <!-- Cabeçalho -->
                     <Grid
+                        x:Name="GridCabecalho"
                         Grid.Row="0"
                         ColumnDefinitions="{StaticResource ColunasTabela}"
                         BackgroundColor="#F1F5F9"
                         Padding="10,12">
 
-                        <Label Grid.Column="0" Text="OS" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="1" Text="Nome" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="2" Text="Telefone" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="3" Text="Aparelho" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="4" Text="Andamento" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="5" Text="Data Emissão" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
-                        <Label Grid.Column="6" Text="Ações" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" />
+                        <Label Grid.Column="0" Text="OS" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabOS" />
+                        <Label Grid.Column="1" Text="Nome" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabNome" />
+                        <Label Grid.Column="2" Text="Telefone" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabTel" />
+                        <Label Grid.Column="3" Text="Aparelho" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabApar" />
+                        <Label Grid.Column="4" Text="Andamento" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabAnd" />
+                        <Label Grid.Column="5" Text="Data Emissão" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabEmis" />
+                        <Label Grid.Column="6" Text="Ações" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" x:Name="CabAcoes" />
                     </Grid>
 
                     <CollectionView
                         x:Name="cvClientes"
                         Grid.Row="1"
                         SelectionMode="None"
+                        ItemTemplate="{StaticResource TemplateTabela}"
                         EmptyView="Nenhum cliente cadastrado.">
-
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <VerticalStackLayout>
-
-                                    <Grid ColumnDefinitions="{StaticResource ColunasTabela}" Padding="10,8" ColumnSpacing="0">
-
-                                        <Label Grid.Column="0" Text="{Binding OS}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
-                                        <BoxView Grid.Column="0" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <Label Grid.Column="1" Text="{Binding Nome}" VerticalOptions="Center" TextColor="#000"
-                                               LineBreakMode="TailTruncation" HorizontalOptions="Center" />
-                                        <BoxView Grid.Column="1" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <Label Grid.Column="2" Text="{Binding Telefone, Converter={StaticResource MascaraConverter}, ConverterParameter=Telefone}"
-                                                HorizontalOptions="Center" VerticalOptions="Center" TextColor="#000" />
-                                        <BoxView Grid.Column="2" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <Label Grid.Column="3" Text="{Binding MarcaAparelhoTexto}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
-                                        <BoxView Grid.Column="3" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <Label Grid.Column="4" Text="{Binding Andamento}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
-                                        <BoxView Grid.Column="4" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <Label Grid.Column="5" Text="{Binding DtaEmissao, Converter={StaticResource MascaraConverter}, ConverterParameter=Data}" 
-                                               HorizontalOptions="Center" VerticalOptions="Center" TextColor="#000" />
-                                        <BoxView Grid.Column="5" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
-
-                                        <HorizontalStackLayout Grid.Column="6" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                                            <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
-
-                                            <Button Text="Imprimir" Margin="-5,0,-5,0" Style="{StaticResource BotaoImprimir}" Clicked="btnImprimirClicked" />
-                                        </HorizontalStackLayout>
-                                    </Grid>
-
-                                    <BoxView HeightRequest="2" Color="#E2E8F0" />
-
-                                </VerticalStackLayout>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
                     </CollectionView>
 
                 </Grid>

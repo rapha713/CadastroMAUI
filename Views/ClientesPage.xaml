@@ -93,10 +93,18 @@
                 <VerticalStackLayout Spacing="4">
 
                     <Label
+                        x:Name="lblElecon"
                         Text="Elecon Assistência Técnica"
                         FontSize="28"
                         FontAttributes="Bold"
                         TextColor="White" />
+
+                    <Image
+                        x:Name="LogoCompacto"
+                        Source="logoelecon.png"
+                        HorizontalOptions="Start"
+                        Aspect="AspectFit"
+                        HeightRequest="80" />
 
                     <Label
                         Text="Ultimas OS cadastradas"

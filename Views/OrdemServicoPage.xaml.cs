@@ -3,19 +3,19 @@ using CadastroClientes.Helpers;
 using CadastroClientes.Models;
 using CadastroClientes.Services;
 using Microsoft.Maui.Networking;
+using Org.BouncyCastle.Crypto.Macs;
 
 namespace CadastroClientes.Views;
 
 public partial class OrdemServicoPage : ContentPage
 {
     private const double LarguraMinimaDesktop = 700;
-
+    private bool? _compacto;
     private readonly BancoLocal _bancoLocal;
     private readonly ApiService _apiService;
     private readonly RelatorioService _relatorioService;
     //private readonly SincronizacaoService _sincronizacao;
     public record ItemLista(int Id, string Texto);
-    private bool? _compacto;
     private List<Cliente> _todosClientes = new();
     private List<Cliente> _clientesFiltrados = new();
 
@@ -28,6 +28,7 @@ public partial class OrdemServicoPage : ContentPage
         //_sincronizacao = sincronizacao;
     }
 
+    #region Exibição
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -59,9 +60,105 @@ public partial class OrdemServicoPage : ContentPage
             return;
 
         _compacto = compacto;
-        //AplicarLayout(compacto);
+        AplicarLayout(compacto);
     }
 
+    private void AplicarLayout(bool compacto)
+    {
+        if (compacto)
+        {
+            Conteudo.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            Conteudo.RowSpacing = 16;
+            Conteudo.Padding = new Thickness(15);
+
+            GridMenu.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto);
+            GridMenu.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star);
+            GridMenu.RowSpacing = 12;
+            GridMenu.ColumnSpacing = 10;
+
+            Posicionar(Logo, new(0, 0, 2));
+            Logo.HorizontalOptions = LayoutOptions.Center;
+            Posicionar(lblFiltro, new(1, 0, 1));
+            Posicionar(cBotaoVoltar, new(1, 1, 1));
+            Posicionar(cFiltroTipo, new(2, 0, 1));
+            Posicionar(cFiltroTexto, new(2, 1, 1));
+            Posicionar(cFiltroAndamento, new(3, 0, 1));
+            Posicionar(cBotaoImprimirFiltrados, new(3, 1, 1));
+
+            btnImprimirFiltradas.Text = "Imprimir OSs";
+
+            GridOS.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            GridOS.RowSpacing = 0;
+
+            cvClientes.ItemTemplate = (DataTemplate)Resources["TemplateCard"];
+            GridCabecalho.IsVisible = false;
+        }
+        else
+        {
+            Conteudo.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            Conteudo.RowSpacing = 24;
+            Conteudo.Padding = new Thickness(30);
+
+            GridMenu.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Auto);
+            GridMenu.ColumnDefinitions = CriarColunas(GridLength.Auto, new GridLength(3, GridUnitType.Star),
+                GridLength.Star, GridLength.Auto);
+            GridMenu.RowSpacing = 12;
+            GridMenu.ColumnSpacing = 10;
+
+            Posicionar(Logo, new(0, 0, 1));
+            Logo.HorizontalOptions = LayoutOptions.Start;
+            Posicionar(cBotaoVoltar, new(0, 2, 2));
+            Posicionar(lblFiltro, new(1, 0, 2));
+            Posicionar(cFiltroTipo, new(2, 0, 1));
+            Posicionar(cFiltroTexto, new(2, 1, 1));
+            Posicionar(cFiltroAndamento, new(2, 2, 1));
+            Posicionar(cBotaoImprimirFiltrados, new(2, 3, 1));
+
+            btnImprimirFiltradas.Text = "Imprimir OS filtradas";
+
+            GridOS.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            GridOS.RowSpacing = 0;
+
+            cvClientes.ItemTemplate = (DataTemplate)Resources["TemplateTabela"];
+            GridCabecalho.IsVisible = true;
+
+            Posicionar(CabOS, new(0, 0, 1));
+            Posicionar(CabNome, new(0, 1, 1));
+            Posicionar(CabTel, new(0, 2, 1));
+            Posicionar(CabApar, new(0, 3, 1));
+            Posicionar(CabAnd, new(0, 4, 1));
+            Posicionar(CabEmis, new(0, 5, 1));
+            Posicionar(CabAcoes, new(0, 6, 1));
+        }
+    }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
+    }
+    #endregion
+
+    #region Métodos auxiliares
     private void OnFiltroTextoChanged(object? sender, TextChangedEventArgs e) => AplicarFiltro();
 
     private void OnFiltroSelecionado(object? sender, EventArgs e)
@@ -77,49 +174,6 @@ public partial class OrdemServicoPage : ContentPage
         AplicarFiltro();
     }
 
-    private void AplicarLayout(bool compacto)
-    {
-        if (compacto)
-        {
-            Raiz.ColumnDefinitions = new ColumnDefinitionCollection
-            {
-                new ColumnDefinition(GridLength.Star)
-            };
-            Raiz.RowDefinitions = new RowDefinitionCollection
-            {
-                new RowDefinition(GridLength.Auto),
-                new RowDefinition(GridLength.Star)
-            };
-
-            Grid.SetRow(Conteudo, 1); Grid.SetColumn(Conteudo, 0);
-
-            Conteudo.Padding = new Thickness(15);
-            Conteudo.RowSpacing = 16;
-
-
-            Logo.IsVisible = false;
-        }
-        else
-        {
-            Raiz.ColumnDefinitions = new ColumnDefinitionCollection
-            {
-                new ColumnDefinition(new GridLength(240)),
-                new ColumnDefinition(GridLength.Star)
-            };
-            Raiz.RowDefinitions = new RowDefinitionCollection
-            {
-                new RowDefinition(GridLength.Star)
-            };
-
-            Grid.SetRow(Conteudo, 0); Grid.SetColumn(Conteudo, 1);
-
-            Conteudo.Padding = new Thickness(30);
-            Conteudo.RowSpacing = 24;
-
-            Logo.IsVisible = true;
-        }
-    }
-
     private async Task CarregarListasAsync()
     {
         var cidades = await _bancoLocal.ObterLocalidadesAsync();
@@ -133,9 +187,7 @@ public partial class OrdemServicoPage : ContentPage
     {
         try
         {
-            _todosClientes = (await _bancoLocal.ObterClientesAsync())            
-            .OrderByDescending(c => c.DtaEmissao)
-            .ToList();
+            _todosClientes = (await _bancoLocal.ObterClientesAsync()).OrderByDescending(c => c.DtaEmissao).ToList();
 
             AplicarFiltro();
         }
@@ -167,7 +219,7 @@ public partial class OrdemServicoPage : ContentPage
         }
 
         if (exibicao is null || exibicao == "Todos")
-            lista = lista.Where(c => c.Andamento != "Entregue" && c.Andamento != "Entregue(Reprovado)");
+            lista = lista.OrderByDescending(x => x.DtaEmissao);
         else if (exibicao is null || exibicao == "Entregues")
             lista = lista.Where(c => c.Andamento == "Entregue" || c.Andamento == "Entregue(Reprovado)");
         else if (exibicao is null || exibicao == "Entregue Aprovadas")
@@ -183,7 +235,9 @@ public partial class OrdemServicoPage : ContentPage
 
     private static string SomenteDigitos(string? s) =>
         new string((s ?? "").Where(char.IsDigit).ToArray());
+    #endregion
 
+    #region Botões
     private async void btnEditarClicked(object sender, EventArgs e)
     {
         int perfil = 0;
@@ -257,4 +311,5 @@ public partial class OrdemServicoPage : ContentPage
             botao.IsEnabled = true;
         }
     }
+    #endregion
 }

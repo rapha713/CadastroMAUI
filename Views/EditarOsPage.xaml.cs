@@ -9,6 +9,8 @@ namespace CadastroClientes.Views;
 
 public partial class EditarOsPage : ContentPage
 {
+    private const double LarguraMinimaDesktop = 700;
+    private bool? _compacto;
     private readonly Cliente _cliente;
     private readonly ObservableCollection<Peca> _pecas = new();
     private readonly BancoLocal _bancoLocal = new();
@@ -18,6 +20,7 @@ public partial class EditarOsPage : ContentPage
     private Dictionary<DatePicker, Entry> _paresData = null!;
     private bool _preenchendo;
     private readonly RelatorioService _relatorioService;
+    private bool _alterandoStatus;
 
     public EditarOsPage(Cliente cliente, RelatorioService? relatorioService = null, Peca? peca = null, BancoLocal bancoLocal = null)
 	{
@@ -72,6 +75,165 @@ public partial class EditarOsPage : ContentPage
             await DisplayAlertAsync("Erro", $"Não foi possível carregar os dados: {ex.Message}", "OK");
         }
     }
+
+    #region Celular/PC
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        if (width <= 0)
+            return;
+
+        bool compacto = width < LarguraMinimaDesktop;
+
+        if (compacto == _compacto)
+            return;
+
+        _compacto = compacto;
+        AplicarLayout(compacto);
+    }
+    private void AplicarLayout(bool compacto)
+    {
+        if (compacto)
+        {
+            Campos.Padding = new Thickness(15);
+
+            GridCampos.RowDefinitions = CriarLinhas(Enumerable.Repeat(GridLength.Auto, 16).ToArray());
+            GridCampos.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, 
+                GridLength.Star, GridLength.Star);
+            GridCampos.RowSpacing = 12;
+            GridCampos.ColumnSpacing = 5;
+
+            Posicionar(cOs, new(0, 0, 3));
+            Posicionar(cExterno, new(0, 3, 3));
+
+            Posicionar(cCabo, new(1, 0, 1));
+            Posicionar(cControle, new(1, 1, 1));
+            Posicionar(cBase, new(1, 2, 1));
+            Posicionar(cSuporte, new(1, 3, 1));
+
+            Posicionar(cCaixaAc, new(2, 0, 2));
+            Posicionar(cOutroAcess, new(2, 2, 4));
+
+            Posicionar(cNome, new(3, 0, 6));
+
+            Posicionar(cTelefone, new(4, 0, 3));
+            Posicionar(cEmissao, new(4, 3, 3));
+
+            Posicionar(cGarantia, new(5, 0, 3));
+            Posicionar(cBtnGarantia, new(5, 3, 3));
+
+            Posicionar(cAparelho, new(6, 0, 3));
+            Posicionar(cMarca, new(6, 3, 3));
+
+            Posicionar(cCodigo, new(7, 0, 3));
+            Posicionar(cSerie, new(7, 3, 3));
+
+            Posicionar(cDefeito, new(8, 0, 6));
+            Posicionar(cCondAparelho, new(9, 0, 6));
+
+            Posicionar(cGridDados, new(10, 0, 6));
+            cGridDados.Padding = new Thickness(10);
+            GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
+            GridPecasCads.RowSpacing = 0;
+
+            cvPecas.ItemTemplate = (DataTemplate)Resources["TemplateCard"];
+            GridCabecalho.IsVisible = false;
+
+            Posicionar(cCadastro, new(11, 0, 2));
+            Posicionar(cTecnico, new(11, 2, 2));
+
+            Posicionar(cAprovado, new(12, 0, 2));
+            Posicionar(cReprovado, new(12, 2, 2));
+
+            Posicionar(cSolicitado, new(13, 0, 2));
+            Posicionar(cPronto, new(13, 2, 2));
+            Posicionar(cEntregue, new(13, 4, 2));
+
+            cBotaoConfirmar.WidthRequest = -1;
+            cBotaoConfirmar.HorizontalOptions = LayoutOptions.Fill;
+            cBotaoVoltar.WidthRequest = -1;
+            cBotaoVoltar.HorizontalOptions = LayoutOptions.Fill;
+            Posicionar(cBotaoConfirmar, new(15, 0, 3));
+            Posicionar(cBotaoVoltar, new(15, 3, 3));
+        }
+        else
+        {
+            GridCampos.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, 
+                GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto);
+            GridCampos.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star,
+                GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star);
+            GridCampos.RowSpacing = 25;
+            GridCampos.ColumnSpacing = 10;
+
+            Posicionar(cOs, new(0, 0, 2));
+            Posicionar(cExterno, new(0, 2, 3));
+            Posicionar(cCabo, new(0, 3, 1));
+            Posicionar(cControle, new(0, 4, 1));
+            Posicionar(cBase, new(0, 5, 1));
+            Posicionar(cSuporte, new(0, 6, 1));
+            Posicionar(cCaixaAc, new(0, 7, 2));
+            Posicionar(cOutroAcess, new(0, 8, 6));
+
+            Posicionar(cNome, new(1, 0, 8));
+            Posicionar(cTelefone, new(1, 8, 2));
+            Posicionar(cGarantia, new(1, 10, 1));
+            Posicionar(cBtnGarantia, new(1, 11, 2));
+
+            Posicionar(cAparelho, new(2, 0, 2));
+            Posicionar(cMarca, new(2, 2, 2));
+            Posicionar(cCodigo, new(2, 4, 2));
+            Posicionar(cSerie, new(2, 6, 4));
+            Posicionar(cEmissao, new(2, 10, 2));
+
+            Posicionar(cDefeito, new(3, 0, 12));
+
+            Posicionar(cCondAparelho, new(4, 0, 12));
+
+            Posicionar(cGridDados, new(5, 0, 12));
+            GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
+            GridPecasCads.RowSpacing = 0;
+
+            cvPecas.ItemTemplate = (DataTemplate)Resources["TemplateTabela"];
+            GridCabecalho.IsVisible = true;
+
+            Posicionar(cCadastro, new(6, 0, 1));
+            Posicionar(cTecnico, new(6, 1, 1));
+            Posicionar(cAprovado, new(6, 2, 1));
+            Posicionar(cReprovado, new(6, 3, 1));
+            Posicionar(cSolicitado, new(6, 4, 1));
+            Posicionar(cPronto, new(6, 5, 1));
+            Posicionar(cEntregue, new(6, 6, 1));
+            Posicionar(cBotaoConfirmar, new(6, 7, 3));
+            Posicionar(cBotaoVoltar, new(6, 10, 3));
+        }
+    }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
+    }
+    #endregion
 
     private void CarregarCampos()
     {
@@ -130,6 +292,24 @@ public partial class EditarOsPage : ContentPage
                 cbEntregue.IsChecked = atual >= 4;
                 cbReprovado.IsChecked = andamento == "Reprovado";
             }
+
+            if (andamento == "Entregue" || andamento == "Entregue(Reprovado)")
+            {
+                cbTecnico.IsEnabled = false;
+                cbAprovado.IsEnabled = false;
+                cbReprovado.IsEnabled = false;
+                cbSolicitado.IsEnabled = false;
+                cbPronto.IsEnabled = false;
+            }
+            else
+            {
+                cbTecnico.IsEnabled = true;
+                cbAprovado.IsEnabled = true;
+                cbReprovado.IsEnabled = true;
+                cbSolicitado.IsEnabled = true;
+                cbPronto.IsEnabled = true;
+            }
+
         }
         finally
         {
@@ -137,6 +317,7 @@ public partial class EditarOsPage : ContentPage
         }
     }
 
+    #region Botoes
     private async void OnClickedSalvarOs(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(eNome.Text))
@@ -225,6 +406,7 @@ public partial class EditarOsPage : ContentPage
     {
         await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
     }
+    #endregion
 
     #region Add/Editar Peças
     private void OnAdicionarPecaClicked(object sender, EventArgs e) => AbrirGridModal();
@@ -339,6 +521,15 @@ public partial class EditarOsPage : ContentPage
     {
         if (_preenchendo || !e.Value) return;
 
+        if (_alterandoStatus) return;
+
+        if (e.Value && cbReprovado.IsChecked)
+        {
+            _alterandoStatus = true;
+            cbReprovado.IsChecked = false;
+            _alterandoStatus = false;
+        }
+
         var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
         AbrirGridDatas(peca, 1);
     }
@@ -346,6 +537,15 @@ public partial class EditarOsPage : ContentPage
     private void OnReprovarChk(object sender, CheckedChangedEventArgs e)
     {
         if (_preenchendo || !e.Value) return;
+
+        if (_alterandoStatus) return;
+
+        if (e.Value && cbAprovado.IsChecked)
+        {
+            _alterandoStatus = true;
+            cbAprovado.IsChecked = false;
+            _alterandoStatus = false;
+        }
 
         var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
         AbrirGridDatas(peca, 2);
@@ -392,10 +592,8 @@ public partial class EditarOsPage : ContentPage
 
         try
         {
-            int alteradas = await _bancoLocal.AtualizarDatasPecasAsync(
-                _cliente.OS,
-                aprovacao ? data : null,
-                aprovacao ? null : data);
+            int alteradas = await _bancoLocal.AtualizarDatasPecasAsync(_cliente.OS, 
+                aprovacao ? data : null, aprovacao ? null : data);
 
             if (alteradas == 0)
             {

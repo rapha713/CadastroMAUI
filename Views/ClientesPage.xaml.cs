@@ -122,6 +122,8 @@ public partial class ClientesPage : ContentPage
 
             Logo.IsVisible = false;
             TituloMenu.IsVisible = false;
+            LogoCompacto.IsVisible = true;
+            lblElecon.IsVisible = false;
         }
         else
         {
@@ -147,6 +149,8 @@ public partial class ClientesPage : ContentPage
 
             Logo.IsVisible = true;
             TituloMenu.IsVisible = true;
+            LogoCompacto.IsVisible = false;
+            lblElecon.IsVisible = true;
         }
     }
 

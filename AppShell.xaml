@@ -8,7 +8,7 @@
 
     <ShellContent
         Title="Home"
-        ContentTemplate="{DataTemplate local:ClientesPage}"
+        ContentTemplate="{DataTemplate local:OrdemServicoPage}"
         Route="MainPage" />
 
 </Shell>

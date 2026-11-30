@@ -345,7 +345,7 @@ public partial class CadastroClientePage : ContentPage
     {
         if (compacto)
         {
-            GridCampos.RowDefinitions = CriarLinhas(15);
+            GridCampos.RowDefinitions = CriarLinhas(16);
             GridCampos.RowSpacing = 18;
             Formulario.Padding = new Thickness(15);
 
@@ -354,30 +354,47 @@ public partial class CadastroClientePage : ContentPage
 
             Posicionar(cOs, new(0, 0, 6)); //Linha, Coluna e Tamanho (Span)
             Posicionar(cExterno, new(0, 6, 6));
-            Posicionar(cNome, new(1, 0, 12));
-            Posicionar(cTelefone, new(2, 0, 6));
-            Posicionar(cEmissao, new(2, 6, 6));
-            Posicionar(cEndereco, new(3, 0, 12));
-            Posicionar(cBairro, new(4, 0, 12));
-            Posicionar(cCidade, new(5, 0, 8));
-            Posicionar(cCep, new(5, 8, 4));
-            Posicionar(cAparelho, new(6, 0, 6));
-            Posicionar(cMarca, new(6, 6, 6));
-            Posicionar(cCodigo, new(7, 0, 6));
-            Posicionar(cSerie, new(7, 6, 6));
-            Posicionar(cDefeito, new(8, 0, 12));
-            Posicionar(cCondAparelho, new(9, 0, 12));
-            Posicionar(cGarantia, new(10, 0, 4));
-            Posicionar(cRevenda, new(10, 4, 8));
-            Posicionar(cNroNf, new(11, 0, 6));
-            Posicionar(cCompra, new(11, 6, 6));
-            Posicionar(cCabo, new(12, 0, 3));
-            Posicionar(cControle, new(12, 3, 3));
-            Posicionar(cBase, new(12, 6, 3));
-            Posicionar(cSuporte, new(12, 9, 3));
-            Posicionar(cCaixaAc, new(13, 0, 4));
-            Posicionar(cOutroAcess, new(13, 4, 8));
-            Posicionar(cBotoes, new(14, 0, 12));
+
+            Posicionar(cClienteExistente, new(1, 0, 6));
+            Posicionar(cNovoCliente, new(1, 6, 6));
+
+            Posicionar(cNome, new(2, 0, 12));
+
+            Posicionar(cTelefone, new(3, 0, 6));
+            Posicionar(cEmissao, new(3, 6, 6));
+
+            Posicionar(cEndereco, new(4, 0, 12));
+
+            Posicionar(cBairro, new(5, 0, 12));
+
+            Posicionar(cCidade, new(6, 0, 8));
+            Posicionar(cCep, new(6, 8, 4));
+
+            Posicionar(cAparelho, new(7, 0, 6));
+            Posicionar(cMarca, new(7, 6, 6));
+
+            Posicionar(cCodigo, new(8, 0, 6));
+            Posicionar(cSerie, new(8, 6, 6));
+
+            Posicionar(cDefeito, new(9, 0, 12));
+
+            Posicionar(cCondAparelho, new(10, 0, 12));
+
+            Posicionar(cGarantia, new(11, 0, 4));
+            Posicionar(cRevenda, new(11, 4, 8));
+
+            Posicionar(cNroNf, new(12, 0, 6));
+            Posicionar(cCompra, new(12, 6, 6));
+
+            Posicionar(cCabo, new(13, 0, 3));
+            Posicionar(cControle, new(13, 3, 3));
+            Posicionar(cBase, new(13, 6, 3));
+            Posicionar(cSuporte, new(13, 9, 3));
+
+            Posicionar(cCaixaAc, new(14, 0, 4));
+            Posicionar(cOutroAcess, new(14, 4, 8));
+
+            Posicionar(cBotoes, new(15, 0, 12));
 
             bEmissao.WidthRequest = 150;
             bEmissao.HorizontalOptions = LayoutOptions.Start;
@@ -398,6 +415,8 @@ public partial class CadastroClientePage : ContentPage
 
             Posicionar(cOs, new(0, 0, 2));
             Posicionar(cExterno, new(0, 2, 2));
+            Posicionar(cClienteExistente, new(0, 4, 4));
+            Posicionar(cNovoCliente, new(0, 8, 4));
             Posicionar(cNome, new(1, 0, 6));
             Posicionar(cTelefone, new(1, 6, 3));
             Posicionar(cEmissao, new(1, 9, 3));
