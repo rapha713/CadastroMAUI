@@ -67,6 +67,7 @@
                 </Grid>
             </Border>
         </DataTemplate>
+        
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*">

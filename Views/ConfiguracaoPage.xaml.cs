@@ -19,6 +19,9 @@ public partial class ConfiguracaoPage : ContentPage
     private Marcas? _marcasNovaEditar;
     private Marcas? _marcasParaDesativar;
 
+    private const double LarguraMinimaDesktop = 700;
+    private bool? _compacto;
+
     public ConfiguracaoPage(BancoLocal bancoLocal)
 	{
 		_bancoLocal = bancoLocal;
@@ -40,6 +43,97 @@ public partial class ConfiguracaoPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        if (width <= 0)
+            return;
+
+        bool compacto = width < LarguraMinimaDesktop;
+
+        if (compacto == _compacto)
+            return;
+
+        _compacto = compacto;
+        AplicarLayout(compacto);
+    }
+
+    private void AplicarLayout(bool compacto)
+    {
+        if (compacto)
+        {
+            Raiz.ColumnDefinitions = CriarColunas(GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            Posicionar(Menu, new(0, 0, 1));
+            Posicionar(Conteudo, new(1, 0, 1));
+
+            Menu.Padding = new Thickness(10);
+            Conteudo.Padding = new Thickness(15);
+            Conteudo.RowSpacing = 16;
+
+            MenuItens.Orientation = StackOrientation.Horizontal;
+            MenuScroll.Orientation = ScrollOrientation.Horizontal;
+
+            Logo.IsVisible = false;
+            TituloMenu.IsVisible = false;
+            lblConfiguracao.IsVisible = false;
+            LogoConfig.IsVisible = true;
+
+            btnAddCidade.Text = "+ Cidade";
+            btnAddAparelho.Text = "+ Aparelho";
+            btnAddMarca.Text = "+ Marca";
+        }
+        else
+        {
+            Raiz.ColumnDefinitions = CriarColunas(new GridLength(240), GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Star);
+            Posicionar(Menu, new(0, 0, 1));
+            Posicionar(Conteudo, new(0, 1, 2));
+
+            Menu.Padding = new Thickness(20);
+            Conteudo.Padding = new Thickness(30);
+            Conteudo.RowSpacing = 24;
+
+            MenuItens.Orientation = StackOrientation.Vertical;
+            MenuScroll.Orientation = ScrollOrientation.Vertical;
+
+            Logo.IsVisible = true;
+            TituloMenu.IsVisible = true;
+            lblConfiguracao.IsVisible = true;
+            LogoConfig.IsVisible = false;
+
+            btnAddCidade.Text = "Adicionar Cidade";
+            btnAddAparelho.Text = "Adicionar Aparelho";
+            btnAddMarca.Text = "Adicionar Marca";
+        }
+    }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
     }
 
     private async Task ListaDadosAsync(bool online)

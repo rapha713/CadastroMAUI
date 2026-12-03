@@ -86,10 +86,18 @@
                 <VerticalStackLayout Spacing="4">
 
                     <Label
+                        x:Name="lblFuncionario"
                         Text="Elecon Assistência Técnica"
                         FontSize="28"
                         FontAttributes="Bold"
                         TextColor="White" />
+
+                    <Image
+                        x:Name="LogoFuncionario"
+                        Source="logoelecon.png"
+                        Aspect="AspectFit"
+                        HeightRequest="80"
+                        HorizontalOptions="Start" />
 
                     <Label
                         Text="Funcionários cadastradas"
@@ -99,6 +107,7 @@
                 </VerticalStackLayout>
 
                 <Button
+                    x:Name="btnAddFunc"
                     Grid.Column="1"
                     Text="+ Novo Funcionario"
                     BackgroundColor="#417bfa"
@@ -157,7 +166,7 @@
                                         <Label
                                             Grid.Row="1"
                                             Grid.Column="0"
-                                            Text="{Binding Funcao}"
+                                            Text="{Binding FuncaoTexto}"
                                             Style="{StaticResource TextoCardPrincipal}"
                                             FontSize="14"
                                             FontAttributes="Bold"
@@ -226,7 +235,16 @@
 
                     <Label Text="Função" TextColor="#475569" />
                     <Border Style="{StaticResource BordaCampo}">
-                        <Entry x:Name="eFuncao" Style="{StaticResource EntryCampo}" />
+                        <Picker x:Name="pFuncao" Style="{StaticResource PickerCampo}">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>Administrador</x:String>
+                                    <x:String>Técnico</x:String>
+                                    <x:String>Externo</x:String>
+                                    <x:String>Atendente</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
                     </Border>
 
                     <Label Text="Documento" TextColor="#475569" />
@@ -236,6 +254,16 @@
                                 <behaviors:MascaraBehavior Tipo="Cpf"/>
                             </Entry.Behaviors>
                         </Entry>
+                    </Border>
+
+                    <Label Text="Login" TextColor="#475569" />
+                    <Border Style="{StaticResource BordaCampo}">
+                        <Entry x:Name="eLogin" Style="{StaticResource EntryCampo}" />
+                    </Border>
+
+                    <Label Text="Senha" TextColor="#475569" />
+                    <Border Style="{StaticResource BordaCampo}">
+                        <Entry x:Name="eSenha" Style="{StaticResource EntryCampo}" />
                     </Border>
 
                     <Label Text="Status" TextColor="#475569" />

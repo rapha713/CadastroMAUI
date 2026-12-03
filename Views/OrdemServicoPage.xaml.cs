@@ -25,6 +25,18 @@ public partial class OrdemServicoPage : ContentPage
         _bancoLocal = bancoLocal;
         _apiService = apiService;
         _relatorioService = relatorioService;
+        int perfil = 0;
+
+        if(perfil == 1)
+        {
+            cBotaoVoltar.IsVisible = false;
+            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Peça Solicitada" };
+        }
+        else
+        {
+            cBotaoVoltar.IsVisible = true;
+            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Vist.Técnico", "Aprovado", "Reprovado", "Peça Solicitada", "Pronto", "Entregues", "Entregue Aprovadas", "Entregue Reprovadas" };
+        }
         //_sincronizacao = sincronizacao;
     }
 
@@ -202,6 +214,7 @@ public partial class OrdemServicoPage : ContentPage
         string texto = (eFiltros.Text ?? string.Empty).Trim();
         string? campo = pFiltros.SelectedItem as string;
         string? exibicao = pFiltrosAndamento.SelectedItem as string;
+        int perfil = 0;
 
         var cmp = StringComparison.CurrentCultureIgnoreCase;
         IEnumerable<Cliente> lista = _todosClientes;
@@ -218,7 +231,11 @@ public partial class OrdemServicoPage : ContentPage
             };
         }
 
-        if (exibicao is null || exibicao == "Todos")
+        if (perfil == 1 && exibicao is null || exibicao == "Todos")
+            lista = lista.Where(x => x.Andamento == "Vis. Técnica" || x.Andamento == "Aprovado").OrderByDescending(x => x.DtaEmissao);
+        else if (exibicao is null || exibicao == "Todos")
+            lista = lista.OrderByDescending(x => x.DtaEmissao); 
+        else if (exibicao is null || exibicao == "Todos")
             lista = lista.OrderByDescending(x => x.DtaEmissao);
         else if (exibicao is null || exibicao == "Entregues")
             lista = lista.Where(c => c.Andamento == "Entregue" || c.Andamento == "Entregue(Reprovado)");

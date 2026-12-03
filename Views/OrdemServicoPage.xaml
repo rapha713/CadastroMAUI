@@ -54,22 +54,27 @@
                        FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
 
                     <Label Grid.Row="0" Grid.Column="1"
-                       Text="{Binding OS, StringFormat='OS {0}'}"
-                       FontAttributes="Bold" TextColor="#16315e" />
+                           Text="{Binding OS, StringFormat='OS {0}'}"
+                           Style="{StaticResource TextoCardPrincipal}"
+                           FontAttributes="Bold" TextColor="#16315e" />
 
                     <Label Grid.Row="1" Grid.ColumnSpan="2"
-                       Text="{Binding MarcaAparelhoTexto}" TextColor="#475569" />
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding MarcaAparelhoTexto}" TextColor="#475569" />
 
                     <Label Grid.Row="2" Grid.ColumnSpan="2"
-                       Text="{Binding Telefone, Converter={StaticResource MascaraConverter}, ConverterParameter=Telefone}"
-                       TextColor="#475569" />
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding Telefone, Converter={StaticResource MascaraConverter}, ConverterParameter=Telefone}"
+                           TextColor="#475569" />
 
                     <Label Grid.Row="3" Grid.Column="0"
-                       Text="{Binding Andamento}" FontAttributes="Bold" TextColor="#0F172A" />
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding Andamento}" FontAttributes="Bold" TextColor="#0F172A" />
 
                     <Label Grid.Row="3" Grid.Column="1"
-                       Text="{Binding DtaEmissao, Converter={StaticResource MascaraConverter}, ConverterParameter=Data}"
-                       TextColor="#475569" />
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding DtaEmissao, Converter={StaticResource MascaraConverter}, ConverterParameter=Data}"
+                           TextColor="#475569" />
 
                     <HorizontalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="8" Margin="0,8,0,0">
                         <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
@@ -192,20 +197,6 @@
                             Title="Exibir apenas..."
                             TitleColor="#94A3B8"
                             SelectedIndexChanged="OnExibirSelecionado">
-                        <Picker.ItemsSource>
-                            <x:Array Type="{x:Type x:String}">
-                                <x:String>Todos</x:String>
-                                <x:String>Cadastrado</x:String>
-                                <x:String>Vist. Técnico</x:String>
-                                <x:String>Aprovado</x:String>
-                                <x:String>Reprovado</x:String>
-                                <x:String>Peça Solicitada</x:String>
-                                <x:String>Pronto</x:String>
-                                <x:String>Entregues</x:String>
-                                <x:String>Entregue Aprovadas</x:String>
-                                <x:String>Entregue Reprovadas</x:String>
-                            </x:Array>
-                        </Picker.ItemsSource>
                     </Picker>
                 </Border>
 

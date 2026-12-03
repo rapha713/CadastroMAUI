@@ -88,10 +88,18 @@
                 <VerticalStackLayout Spacing="4">
 
                     <Label
+                        x:Name="lblConfiguracao"
                         Text="Elecon Assistência Técnica"
                         FontSize="28"
                         FontAttributes="Bold"
                         TextColor="White" />
+
+                    <Image
+                        x:Name="LogoConfig"
+                        Source="logoelecon.png"
+                        Aspect="AspectFit"
+                        HeightRequest="80"
+                        HorizontalOptions="Start"/>
 
                     <Label
                         Text="Alterar Configurações"
@@ -124,7 +132,7 @@
                                 </Label.FormattedText>
                             </Label>
 
-                            <Button Grid.Column="2" WidthRequest="150" Text="Adicionar Cidade" 
+                            <Button x:Name="btnAddCidade" Grid.Column="2" WidthRequest="150" Text="Adicionar Cidade" 
                                     Style="{StaticResource BotaoAzul}" Clicked="OnAdicionarCidadeClicked"/>
                         </Grid>
 
@@ -204,7 +212,7 @@
                                 </Label.FormattedText>
                             </Label>
 
-                            <Button Grid.Column="2" WidthRequest="160" Text="Adicionar Aparelho" 
+                            <Button x:Name="btnAddAparelho" Grid.Column="2" WidthRequest="160" Text="Adicionar Aparelho" 
                                     Style="{StaticResource BotaoAzul}" Clicked="OnAdicionarAparelhoClicked"/>
                         </Grid>
 
@@ -221,14 +229,14 @@
 
                                     <Border Style="{StaticResource CardCliente}">
 
-                                        <Grid
-                                            ColumnDefinitions="*,*,Auto"
-                                            ColumnSpacing="10"
-                                            RowSpacing="5">
+                                        <FlexLayout Wrap="Wrap"
+                                                    Direction="Row"
+                                                    JustifyContent="SpaceBetween"
+                                                    AlignItems="Center">
 
                                             <Label
-                                                Grid.Row="0"
-                                                Grid.Column="0"
+                                                FlexLayout.Basis="140"
+                                                FlexLayout.Grow="1"
                                                 Text="{Binding Nome}"
                                                 Style="{StaticResource TextoCardPrincipal}"
                                                 FontSize="16"
@@ -236,36 +244,23 @@
                                                 VerticalOptions="Center"
                                                 TextColor="#0F172A" />
 
-                                            <Label
-                                                Grid.Row="0"
-                                                Grid.Column="1"
-                                                Text="{Binding StatusTexto}"
-                                                Style="{StaticResource TextoCardPrincipal}"
-                                                FontSize="16"
-                                                FontAttributes="Bold"
-                                                VerticalOptions="Center"
-                                                TextColor="#0F172A" />
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
+                                                    <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarAparelhoClicked" />
+                                                </Border>
 
-                                            <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
-                                                <HorizontalStackLayout>
-                                                    <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
-                                                        <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarAparelhoClicked" />
-                                                    </Border>
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
+                                                    <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusAparelhoClicked" />
+                                                </Border>
 
-                                                    <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
-                                                        <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusAparelhoClicked" />
-                                                    </Border>
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
+                                                    <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusAparelhoClicked" />
+                                                </Border>
+                                            </HorizontalStackLayout>
 
-                                                    <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
-                                                        <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusAparelhoClicked" />
-                                                    </Border>
-                                                </HorizontalStackLayout>
-                                            </VerticalStackLayout>
-
-                                        </Grid>
+                                        </FlexLayout>
 
                                     </Border>
-
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
 
@@ -300,7 +295,7 @@
                                 </Label.FormattedText>
                             </Label>
 
-                            <Button Grid.Column="2" HorizontalOptions="End" WidthRequest="160" Text="Adicionar Marca" 
+                            <Button x:Name="btnAddMarca" Grid.Column="2" HorizontalOptions="End" WidthRequest="160" Text="Adicionar Marca" 
                                     Style="{StaticResource BotaoAzul}" Clicked="OnAdicionarMarcaClicked"/>
                         </Grid>
 
@@ -315,16 +310,16 @@
                                 <CollectionView.ItemTemplate>
                                     <DataTemplate>
 
-                                        <Border Style="{StaticResource CardCliente}">
+                                    <Border Style="{StaticResource CardCliente}">
 
-                                            <Grid
-                                                ColumnDefinitions="*,*,Auto"
-                                                ColumnSpacing="10"
-                                                RowSpacing="5">
+                                        <FlexLayout Wrap="Wrap"
+                                                    Direction="Row"
+                                                    JustifyContent="SpaceBetween"
+                                                    AlignItems="Center">
 
-                                                <Label
-                                                Grid.Row="0"
-                                                Grid.Column="0"
+                                            <Label
+                                                FlexLayout.Basis="140"
+                                                FlexLayout.Grow="1"
                                                 Text="{Binding Nome}"
                                                 Style="{StaticResource TextoCardPrincipal}"
                                                 FontSize="16"
@@ -332,40 +327,27 @@
                                                 VerticalOptions="Center"
                                                 TextColor="#0F172A" />
 
-                                                <Label
-                                                Grid.Row="0"
-                                                Grid.Column="1"
-                                                Text="{Binding StatusTexto}"
-                                                Style="{StaticResource TextoCardPrincipal}"
-                                                FontSize="16"
-                                                FontAttributes="Bold"
-                                                VerticalOptions="Center"
-                                                TextColor="#0F172A" />
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label Text="{Binding Autorizada}" IsVisible="False" />
 
+                                                <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
+                                                    <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarMarcaClicked" />
+                                                </Border>
 
-                                                <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
-                                                    <HorizontalStackLayout>
-                                                        <Label Text="{Binding Autorizada}" IsVisible="False" />
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
+                                                    <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusMarcaClicked" />
+                                                </Border>
 
-                                                        <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
-                                                            <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarMarcaClicked" />
-                                                        </Border>
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
+                                                    <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusMarcaClicked" />
+                                                </Border>
+                                            </HorizontalStackLayout>
 
-                                                        <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
-                                                            <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusMarcaClicked" />
-                                                        </Border>
+                                        </FlexLayout>
 
-                                                        <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
-                                                            <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusMarcaClicked" />
-                                                        </Border>
-                                                    </HorizontalStackLayout>
-                                                </VerticalStackLayout>
+                                    </Border>
 
-                                            </Grid>
-
-                                        </Border>
-
-                                    </DataTemplate>
+                                </DataTemplate>
                                 </CollectionView.ItemTemplate>
 
                             </CollectionView>

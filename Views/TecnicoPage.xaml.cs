@@ -7,6 +7,8 @@ namespace CadastroClientes.Views;
 
 public partial class TecnicoPage : ContentPage
 {
+    private const double LarguraMinimaDesktop = 700;
+    private bool? _compacto;
     private readonly Cliente _cliente;
     private readonly ObservableCollection<Peca> _pecas = new();
     private readonly BancoLocal _bancoLocal = new();
@@ -53,6 +55,149 @@ public partial class TecnicoPage : ContentPage
         }
     }
 
+    #region Celular/PC
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        if (width <= 0)
+            return;
+
+        bool compacto = width < LarguraMinimaDesktop;
+
+        if (compacto == _compacto)
+            return;
+
+        _compacto = compacto;
+        AplicarLayout(compacto);
+    }
+    private void AplicarLayout(bool compacto)
+    {
+        if (compacto)
+        {
+            Campos.Padding = new Thickness(15);
+
+            GridCampos.RowDefinitions = CriarLinhas(Enumerable.Repeat(GridLength.Auto, 9).ToArray());
+            GridCampos.RowSpacing = 12;
+            GridCampos.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star);
+            GridCampos.ColumnSpacing = 5;
+
+            cOs.IsVisible = false;
+
+            Posicionar(cEmissao, new(0, 0, 2));
+            Posicionar(cGarantia, new(0, 2, 2));
+
+            Posicionar(cAparelho, new(1, 0, 2));
+            Posicionar(cMarca, new(1, 2, 2));
+
+            Posicionar(cCodigo, new(2, 0, 2));
+            Posicionar(cSerie, new(2, 2, 2));
+
+            Posicionar(cDefeito, new(3, 0, 4));
+            Posicionar(cCondAparelho, new(4, 0, 4));
+            
+            Posicionar(cCabo, new(5, 0, 1));
+            Posicionar(cControle, new(5, 1, 1));
+            Posicionar(cBase, new(5, 2, 1));
+            Posicionar(cSuporte, new(5, 3, 1));
+            lCabo.Text = "Cabo";
+            lControle.Text = "CR";
+            lBase.Text = "Base";
+            lSuporte.Text = "Suporte";
+
+            Posicionar(cCaixaAc, new(6, 0, 1));
+            Posicionar(cOutroAcess, new(6, 1, 3));
+            Posicionar(cObservacao, new(6, 3, 1));
+            lCaixaAc.Text = "Cx Acust";
+            lOutroAcess.Text = "Outros";
+            lObservacao.Text = "Obs.";
+            btnAddObs.Text = "+ Obs";
+
+            Posicionar(cGridDados, new(7, 0, 6));
+            cGridDados.Padding = new Thickness(10);
+            GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
+            GridPecasCads.RowSpacing = 0;
+
+            cvPecas.ItemTemplate = (DataTemplate)Resources["TemplateCard"];
+            GridCabecalho.IsVisible = false;
+
+            cBotaoConfirmar.WidthRequest = -1;
+            cBotaoConfirmar.HorizontalOptions = LayoutOptions.Fill;
+            cBotaoVoltar.WidthRequest = -1;
+            cBotaoVoltar.HorizontalOptions = LayoutOptions.Fill;
+            Posicionar(cBotaoConfirmar, new(8, 0, 2));
+            Posicionar(cBotaoVoltar, new(8, 2, 2));
+        }
+        else
+        {
+            GridCampos.RowDefinitions = CriarLinhas(Enumerable.Repeat(GridLength.Auto, 10).ToArray());
+            GridCampos.RowSpacing = 25;
+            GridCampos.ColumnDefinitions = CriarColunas(Enumerable.Repeat(GridLength.Star, 12).ToArray());
+            GridCampos.ColumnSpacing = 10;
+
+            Posicionar(cOs, new(0, 0, 2));
+            Posicionar(cGarantia, new(0, 3, 1));
+            Posicionar(cEmissao, new(0, 5, 2));
+
+            Posicionar(cAparelho, new(1, 0, 2));
+            Posicionar(cMarca, new(1, 2, 2));
+            Posicionar(cCodigo, new(1, 4, 2));
+            Posicionar(cSerie, new(1, 6, 4));
+
+            Posicionar(cDefeito, new(2, 0, 12));
+
+            Posicionar(cCondAparelho, new(3, 0, 12));
+
+            Posicionar(cCabo, new(4, 0, 1));
+            Posicionar(cControle, new(4, 1, 1));
+            Posicionar(cBase, new(4, 2, 1));
+            Posicionar(cSuporte, new(4, 3, 1));
+            Posicionar(cCaixaAc, new(4, 4, 2));
+            Posicionar(cOutroAcess, new(4, 5, 4));
+            Posicionar(cObservacao, new(4, 9, 4));
+            lCaixaAc.Text = "Caixa Acust";
+            lOutroAcess.Text = "Outro Acessório";
+            lObservacao.Text = "Observação.";
+            btnAddObs.Text = "+ Adicionar observação";
+
+            Posicionar(cGridDados, new(5, 0, 12));
+            GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
+            GridPecasCads.RowSpacing = 0;
+
+            cvPecas.ItemTemplate = (DataTemplate)Resources["TemplateTabela"];
+            GridCabecalho.IsVisible = true;
+            
+            Posicionar(cBotaoConfirmar, new(6, 7, 3));
+            Posicionar(cBotaoVoltar, new(6, 10, 3));
+        }
+    }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
+    }
+    #endregion
+
     private void CarregarCampos()
     {
         lblTitulo.Text = $"Ordem de Serviço {_cliente.OS}";
@@ -82,6 +227,7 @@ public partial class TecnicoPage : ContentPage
     {
         bool garantia = cbGarantia.IsChecked;
         string outroAcessorio = eOutroAcess.Text?.Trim() ?? string.Empty;
+        string andamento = _cliente.Andamento;
 
         if (pAparelho.SelectedItem is ItemLista ap)
             _cliente.Aparelho = ap.Id;
@@ -105,7 +251,10 @@ public partial class TecnicoPage : ContentPage
                           || _cliente.Suporte || _cliente.CaixaAcust
                           || !string.IsNullOrWhiteSpace(outroAcessorio);
 
-        _cliente.Andamento = "Vist. Técnico";
+        if (andamento == "Cadastrado")
+            _cliente.Andamento = "Vist. Técnico";
+        else
+            _cliente.Andamento = "Pronto";
 
         int totalPecas = (cvPecas.ItemsSource as IEnumerable<Peca>)?.Count() ?? 0;
 

@@ -87,6 +87,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
 		<PackageReference Include="itext" Version="9.8.1.1" />
 		<PackageReference Include="itext.bouncy-castle-adapter" Version="9.8.1.1" />
 		<PackageReference Include="itext.commons" Version="9.8.1.1" />
@@ -115,6 +116,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\FuncionarioPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\LoginPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\OrdemServicoPage.xaml">

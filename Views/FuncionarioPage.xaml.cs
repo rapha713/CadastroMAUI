@@ -16,7 +16,8 @@ public partial class FuncionarioPage : ContentPage
     private List<Funcionarios> _todosFuncionarios = new();
     private List<Funcionarios> _funcionariosFiltrados = new();
     private Funcionarios? _funcionarioNovaEditar;
-    private Funcionarios? _funcionarioParaExcluir;
+    private Usuario? _usuarioNovaEditar;
+    private bool? _compacto;
     public FuncionarioPage(BancoLocal bancoLocal, ApiService apiService)
     {
         InitializeComponent();
@@ -36,6 +37,95 @@ public partial class FuncionarioPage : ContentPage
     {
         base.OnDisappearing();
     }
+
+    #region PC/Celular
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        if (width <= 0)
+            return;
+
+        bool compacto = width < LarguraMinimaDesktop;
+
+        if (compacto == _compacto)
+            return;
+
+        _compacto = compacto;
+        AplicarLayout(compacto);
+    }
+
+    private void AplicarLayout(bool compacto)
+    {
+        if (compacto)
+        {
+            Raiz.ColumnDefinitions = CriarColunas(GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
+            Posicionar(Menu, new(0, 0, 1));
+            Posicionar(Conteudo, new(1, 0, 1));
+
+            Menu.Padding = new Thickness(10);
+            Conteudo.Padding = new Thickness(15);
+            Conteudo.RowSpacing = 16;
+
+            MenuItens.Orientation = StackOrientation.Horizontal;
+            MenuScroll.Orientation = ScrollOrientation.Horizontal;
+
+            Logo.IsVisible = false;
+            TituloMenu.IsVisible = false;
+            lblFuncionario.IsVisible = false;
+            LogoFuncionario.IsVisible = true;
+
+            btnAddFunc.Text = "+ Funcionário";
+        }
+        else
+        {
+            Raiz.ColumnDefinitions = CriarColunas(new GridLength(240), GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Star);
+            Posicionar(Menu, new(0, 0, 1));
+            Posicionar(Conteudo, new(0, 1, 2));
+
+            Menu.Padding = new Thickness(20);
+            Conteudo.Padding = new Thickness(30);
+            Conteudo.RowSpacing = 24;
+
+            MenuItens.Orientation = StackOrientation.Vertical;
+            MenuScroll.Orientation = ScrollOrientation.Vertical;
+
+            Logo.IsVisible = true;
+            TituloMenu.IsVisible = true;
+            lblFuncionario.IsVisible = true;
+            LogoFuncionario.IsVisible = false;
+
+            btnAddFunc.Text = "+ Novo Funcionário";
+        }
+    }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
+    }
+    #endregion
 
     private async void btnVoltarClicked(object sender, EventArgs e)
     {
@@ -112,20 +202,26 @@ public partial class FuncionarioPage : ContentPage
 
     private void OnAdicionarFuncionarioClicked(object sender, EventArgs e) => AbrirGridModal();
 
-    private void OnEditarFuncionarioClicked(object sender, EventArgs e)
+    private async void OnEditarFuncionarioClicked(object sender, EventArgs e)
     {
         if (((Button)sender).BindingContext is Funcionarios funcionario)
-            AbrirGridModal(funcionario);
+        {
+            var usuario = await _bancoLocal.ObterUsuarioPorFuncionarioAsync(funcionario.Id);
+            AbrirGridModal(funcionario, usuario);
+        }
     }
 
-    private void AbrirGridModal(Funcionarios? funcionario = null)
+    private void AbrirGridModal(Funcionarios? funcionario = null, Usuario? usuario = null)
     {
         _funcionarioNovaEditar = funcionario;
+        _usuarioNovaEditar = usuario;
 
         lTituloModalFuncionario.Text = funcionario is null ? "Adicionar Funcionário" : "Editar Funcionário";
         eNome.Text = funcionario?.Nome ?? string.Empty;
-        eFuncao.Text = funcionario?.Funcao ?? string.Empty;
+        pFuncao.SelectedIndex = funcionario is null ? -1 : funcionario.Funcao - 1;
         eDocumento.Text = funcionario?.Documento.ToString() ?? string.Empty;
+        eLogin.Text = usuario?.Login ?? string.Empty;
+        eSenha.Text = string.Empty;
         pStatus.SelectedIndex = funcionario is null || funcionario.Status == 1 ? 0 : 1;
 
         GridModal.IsVisible = true;
@@ -139,7 +235,7 @@ public partial class FuncionarioPage : ContentPage
             await DisplayAlertAsync("Atenção", "Informe o nome do funcionário.", "OK");
             return;
         }
-        if (string.IsNullOrWhiteSpace(eFuncao.Text))
+        if (pFuncao.SelectedIndex < 0)
         {
             await DisplayAlertAsync("Atenção", "Informe a função do funcionário.", "OK");
             return;
@@ -148,13 +244,34 @@ public partial class FuncionarioPage : ContentPage
         try
         {
             var funcionario = _funcionarioNovaEditar ?? new Funcionarios();
-
             funcionario.Nome = eNome.Text.Trim();
-            funcionario.Funcao = eFuncao.Text.Trim();
+            funcionario.Funcao = pFuncao.SelectedIndex + 1;
             funcionario.Documento = SomenteDigitos(eDocumento.Text);
             funcionario.Status = pStatus.SelectedIndex == 0 ? 1 : 0;
 
             await _bancoLocal.SalvarFuncionarioAsync(funcionario);
+
+            var usuario = _usuarioNovaEditar ?? new Usuario();
+            bool novo = usuario.Id == 0;
+
+            if (novo && string.IsNullOrWhiteSpace(eLogin.Text))
+            {
+                await DisplayAlertAsync("Atenção", "Informe o login.", "OK");
+                return;
+            }
+            if (novo && string.IsNullOrWhiteSpace(eSenha.Text))
+            {
+                await DisplayAlertAsync("Atenção", "Informe a senha.", "OK");
+                return;
+            }
+
+            usuario.IdFuncionario = funcionario.Id;
+            usuario.Login = eLogin.Text?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(eSenha.Text))
+                usuario.Senha = BCrypt.Net.BCrypt.HashPassword(eSenha.Text);
+            usuario.Status = pStatus.SelectedIndex == 0 ? 1 : 0;
+
+            await _bancoLocal.SalvarUsuarioAsync(usuario);
 
             FecharGridModal();
             await ListaFuncionarioAsync(false);
@@ -168,19 +285,6 @@ public partial class FuncionarioPage : ContentPage
     private static string SomenteDigitos(string? s) =>
         new string((s ?? "").Where(char.IsDigit).ToArray());
 
-    private async Task CarregarFuncionarioAsync()
-    {
-        IEnumerable<Funcionarios> lista = _todosFuncionarios;
-
-        _todosFuncionarios.Clear();
-        
-        foreach (var p in await _bancoLocal.ObterNovosFuncionariosAsync(_funcionarios.Id))
-            _todosFuncionarios.Add(p);
-
-        _funcionariosFiltrados = lista.ToList();
-        cvFuncionario.ItemsSource = _funcionariosFiltrados;
-    }
-
     private async void OnAlterarStatusFuncionarioClicked(object sender, EventArgs e)
     {
         if (((Button)sender).BindingContext is not Funcionarios funcionario) return;
@@ -191,8 +295,16 @@ public partial class FuncionarioPage : ContentPage
         bool ok = await DisplayAlertAsync("Confirmar", $"Deseja {acao} \"{funcionario.Nome}\"?", "Sim", "Não");
         if (!ok) return;
 
+        var usuario = _usuarioNovaEditar ?? new Usuario();
+
         funcionario.Status = ativar ? 1 : 0;
         await _bancoLocal.SalvarFuncionarioAsync(funcionario);
+
+        if (usuario is not null)
+        {
+            usuario.Status = ativar ? 1 : 0;
+            await _bancoLocal.SalvarUsuarioAsync(usuario);
+        }
         await ListaFuncionarioAsync(false);
     }
 
@@ -205,5 +317,6 @@ public partial class FuncionarioPage : ContentPage
     {
         GridModal.IsVisible = false;
         _funcionarioNovaEditar = null;
+        _usuarioNovaEditar = null;
     }
 }

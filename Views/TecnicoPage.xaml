@@ -8,12 +8,68 @@
              BackgroundColor="#16315e">
     
     <ContentPage.Resources>
+        
         <ColumnDefinitionCollection x:Key="ColunasTabela">
             <ColumnDefinition Width="2*" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="*" />
         </ColumnDefinitionCollection>
+
+        <DataTemplate x:Key="TemplateTabela">
+            <VerticalStackLayout>
+                <Grid ColumnDefinitions="{StaticResource ColunasTabela}" Padding="10,10" ColumnSpacing="0">
+                    <Label Grid.Column="0" Text="{Binding Nome}" VerticalOptions="Center" TextColor="#000" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="0" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="1" Text="{Binding Qtde}" VerticalOptions="Center" TextColor="#000"
+                   LineBreakMode="TailTruncation" HorizontalOptions="Center" />
+                    <BoxView Grid.Column="1" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <Label Grid.Column="2" Text="{Binding CodigoPeca}" 
+                    HorizontalOptions="Center" VerticalOptions="Center" TextColor="#000" />
+                    <BoxView Grid.Column="2" WidthRequest="2" Color="#E2E8F0" HorizontalOptions="End" />
+
+                    <HorizontalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                        <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarPecaClicked" />
+
+                        <Button Text="Apagar" Style="{StaticResource BotaoVermelho}" Clicked="OnApagarPecaClicked" />
+                    </HorizontalStackLayout>
+                </Grid>
+                <BoxView HeightRequest="2" Color="#E2E8F0" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TemplateCard">
+            <Border Style="{StaticResource CardCliente}" Margin="0,0,0,10">
+                <Grid ColumnDefinitions="*,Auto"
+              RowDefinitions="Auto,Auto,Auto,Auto"
+              ColumnSpacing="10"
+              RowSpacing="5">
+
+                    <Label Grid.Row="0" Grid.Column="0"
+                           Text="{Binding Nome}"
+                           Style="{StaticResource TextoCardPrincipal}"
+                           FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+
+                    <Label Grid.Row="0" Grid.Column="1"
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding Qtde, StringFormat='Qtde {0}'}"
+                           FontAttributes="Bold" TextColor="#16315e" />
+
+                    <Label Grid.Row="1" Grid.ColumnSpan="2"
+                           Style="{StaticResource TextoCardPrincipal}"
+                           Text="{Binding CodigoPeca}"
+                           TextColor="#475569" />
+
+                    <HorizontalStackLayout Grid.Row="3" Grid.ColumnSpan="2" Spacing="8" Margin="0,8,0,0">
+                        <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarPecaClicked" />
+                        <Button Text="Apagar" Style="{StaticResource BotaoVermelho}" Clicked="OnApagarPecaClicked" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*">
@@ -121,63 +177,64 @@
 
                     <!-- Linha 4 -->
                     <VerticalStackLayout x:Name="cCabo" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Cabo AC" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lCabo" Text="Cabo AC" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbCabo" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cControle" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Controle" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lControle" Text="Controle" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbControle" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cBase" Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Base" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lBase" Text="Base" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbBase" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cSuporte" Grid.Row="4" Grid.Column="3" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Suporte" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lSuporte" Text="Suporte" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbSuporte" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cCaixaAc" Grid.Row="4" Grid.Column="4" Grid.ColumnSpan="2" Spacing="5">
-                        <Label Text="Caixa Acust" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lCaixaAc" Text="Caixa Acust" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbCaixaAc" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cOutroAcess" Grid.Row="4" Grid.Column="5" Grid.ColumnSpan="4" Spacing="5">
-                        <Label Text="Outro Acessório" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lOutroAcess" Text="Outro Acessório" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
                             <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outro Acessório" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cObservacao" Grid.Row="4" Grid.Column="9" Grid.ColumnSpan="4" Spacing="5">
-                        <Label Text="Observação" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lObservacao" Text="Observação" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Button Text="+ Adicionar observação" Style="{StaticResource BotaoAzul}" Clicked="OnAdicionarObservacaoClicked" />
+                            <Button x:Name="btnAddObs" Text="+ Adicionar observação" Style="{StaticResource BotaoAzul}" Clicked="OnAdicionarObservacaoClicked" />
                         </Border>
                     </VerticalStackLayout>
 
                     <Border
                         Grid.Row="5"
+                        x:Name="cGridDados"
                         BackgroundColor="White"
                         Stroke="#E2E8F0"
                         StrokeThickness="1"
                         Grid.ColumnSpan="12"
                         Padding="20">
 
-                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="0">
+                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="0" x:Name="GridPecasCads">
 
                             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="10">
                                 <Label Text="Peças" FontSize="20" FontAttributes="Bold"
@@ -187,6 +244,7 @@
 
                             <Grid
                                 Grid.Row="1"
+                                x:Name="GridCabecalho"
                                 ColumnDefinitions="{StaticResource ColunasTabela}"
                                 BackgroundColor="#F1F5F9"
                                 Padding="10,12">
@@ -201,36 +259,8 @@
                                 x:Name="cvPecas"
                                 Grid.Row="2"
                                 SelectionMode="None"
-                                EmptyView="Nenhum cliente cadastrado.">
-
-                                <CollectionView.ItemTemplate>
-                                    <DataTemplate>
-                                        <VerticalStackLayout>
-
-                                            <Grid ColumnDefinitions="{StaticResource ColunasTabela}" Padding="10,10" ColumnSpacing="0">
-
-                                                <Label Grid.Column="0" Text="{Binding Nome}" HorizontalOptions="Center" VerticalOptions="Center" 
-                                                       TextColor="#000" />
-
-                                                <Label Grid.Column="1" Text="{Binding Qtde}" HorizontalOptions="Center" VerticalOptions="Center" 
-                                                       TextColor="#000" LineBreakMode="TailTruncation" />
-
-                                                <Label Grid.Column="2" Text="{Binding CodigoPeca}" HorizontalOptions="Center" VerticalOptions="Center" 
-                                                       TextColor="#000" LineBreakMode="TailTruncation" />
-
-                                                <HorizontalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
-                                                    <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarPecaClicked" />
-
-                                                    <Button Text="Apagar" Style="{StaticResource BotaoVermelho}" Clicked="OnApagarPecaClicked" />
-                                                </HorizontalStackLayout>
-                                            </Grid>
-
-                                            <BoxView HeightRequest="1" Color="#E2E8F0" />
-
-                                        </VerticalStackLayout>
-                                    </DataTemplate>
-                                </CollectionView.ItemTemplate>
-                            </CollectionView>
+                                ItemTemplate="{StaticResource TemplateTabela}"
+                                EmptyView="Nenhum cliente cadastrado." />
 
                         </Grid>
                     </Border>

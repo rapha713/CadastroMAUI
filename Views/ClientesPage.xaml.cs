@@ -10,13 +10,12 @@ namespace CadastroClientes.Views;
 public partial class ClientesPage : ContentPage
 {
     private const double LarguraMinimaDesktop = 700;
-
+    private bool? _compacto;
     private readonly BancoLocal _bancoLocal;
     private readonly ApiService _apiService;
     //private readonly SincronizacaoService _sincronizacao;
 
     public record ItemLista(int Id, string Texto);
-    private bool? _compacto;
 
     public ClientesPage(BancoLocal bancoLocal, ApiService apiService) //, SincronizacaoService sincronizacao
     {
