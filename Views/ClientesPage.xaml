@@ -60,7 +60,7 @@
                         <Button Text="OS" Style="{StaticResource BotaoMenu}" Clicked="OnOrdemServicoClicked" />
                     </Border>
 
-                    <Border Style="{StaticResource BordaMenu}">
+                    <Border x:Name="cBotaoConfiguracao" Style="{StaticResource BordaMenu}">
                         <Button Text="Relatórios" Style="{StaticResource BotaoMenu}" />
                     </Border>
 
@@ -68,7 +68,7 @@
                         <Button Text="Configurações" Style="{StaticResource BotaoMenu}" Clicked="OnConfiguracaoClicked" />
                     </Border>
 
-                    <Border Style="{StaticResource BordaMenu}" >
+                    <Border x:Name="cBotaoFuncionarios" Style="{StaticResource BordaMenu}" >
                         <Button Text="Funcionários" Style="{StaticResource BotaoMenu}" Clicked="OnFuncionarioClicked" />
                     </Border>
 

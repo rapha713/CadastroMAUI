@@ -54,9 +54,9 @@ namespace CadastroClientes.Services
         }
 
         #region Canhoto
-        public async Task<string> GerarNroOsAsync(Cliente cliente)
+        public async Task<string> GerarNroOsAsync(Os ordemServico)
         {
-            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"Primeira_OS_{cliente.OS}.pdf");
+            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"Primeira_OS_{ordemServico.OS}.pdf");
             var textoCanhoto = (await _bancoLocal.ObterTextosCanhoto(1)).FirstOrDefault()?.Texto ?? string.Empty;
             var textoObsCanhoto = (await _bancoLocal.ObterTextosCanhoto(2)).FirstOrDefault()?.Texto ?? string.Empty;
 
@@ -68,7 +68,7 @@ namespace CadastroClientes.Services
 
                 var normal = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
                 var negrito = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
-                string data = cliente.DtaEmissao.ToString("dd/MM/yyyy");
+                string data = ordemServico.DtaEmissao.ToString("dd/MM/yyyy");
 
                 var cabecalho = new Table(UnitValue.CreatePercentArray(new float[] { 3, 1 })).UseAllAvailableWidth();
 
@@ -79,7 +79,7 @@ namespace CadastroClientes.Services
                 .Add(new Paragraph(txt).SetFont(fonte).SetFontSize(tam).SetTextAlignment(iText.Layout.Properties.TextAlignment.RIGHT));
 
                 cabecalho.AddCell(Esq("ELECON ASSISTÊNCIA TÉCNICA", 16, negrito));
-                cabecalho.AddCell(Dir($"OS {cliente.OS}", 16, negrito).SetFontColor(new DeviceRgb(255, 0, 0)));
+                cabecalho.AddCell(Dir($"OS {ordemServico.OS}", 16, negrito).SetFontColor(new DeviceRgb(255, 0, 0)));
 
                 cabecalho.AddCell(Esq("Rua Santa Cruz, 781 - Centro - Itu/SP\n" +
                     "Fones: (11) 4023-0188 - (11) 4023-5945 / Whats 96477-4702", 9, normal));
@@ -90,7 +90,7 @@ namespace CadastroClientes.Services
 
                 doc.Add(cabecalho);
 
-                doc.Add(new Paragraph($"APARELHO: {cliente.MarcaAparelhoTexto}").SetFont(negrito).SetFontSize(14)
+                doc.Add(new Paragraph($"APARELHO: {ordemServico.MarcaAparelhoTexto}").SetFont(negrito).SetFontSize(14)
                     .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER).SetMarginTop(15));
 
                 doc.Add(new Paragraph(textoCanhoto).SetFont(normal).SetFontSize(10).SetMarginTop(10));
@@ -109,7 +109,7 @@ namespace CadastroClientes.Services
                     cell.Add(new Paragraph($"Ordem de Serviço").SetFont(normal).SetFontSize(10)
                         .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER));
 
-                    cell.Add(new Paragraph($"{cliente.OS}").SetFont(negrito).SetFontColor(new DeviceRgb(255,0,0)).SetFontSize(20)
+                    cell.Add(new Paragraph($"{ordemServico.OS}").SetFont(negrito).SetFontColor(new DeviceRgb(255,0,0)).SetFontSize(20)
                         .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER));
                     return cell;
                 }
@@ -126,12 +126,12 @@ namespace CadastroClientes.Services
         #endregion
 
         #region OsFiltros
-        public async Task<string> GerarOsFiltradaAsync(IEnumerable<Cliente> clientes)
+        public async Task<string> GerarOsFiltradaAsync(IEnumerable<OsLista> clientes)
         {
             string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"OS_filtradas.pdf");
             var ptBr = CultureInfo.GetCultureInfo("pt-BR");
 
-            var dados = new List<(Cliente Cliente, List<Peca> Pecas)>();
+            var dados = new List<(OsLista Cliente, List<Peca> Pecas)>();
             foreach (var cliente in clientes)
             {
                 var pecas = await _bancoLocal.ObterPecasAsync(cliente.OS);
@@ -165,7 +165,7 @@ namespace CadastroClientes.Services
             return caminho;
         }
 
-        private static void AdicionarOs(Document doc, Cliente cliente, List<Peca> pecas, PdfFont normal, PdfFont negrito, CultureInfo ptBr)
+        private static void AdicionarOs(Document doc, OsLista cliente, List<Peca> pecas, PdfFont normal, PdfFont negrito, CultureInfo ptBr)
         {
             string data = cliente.DtaEmissao.ToString("dd/MM/yyyy");
 
@@ -247,15 +247,15 @@ namespace CadastroClientes.Services
         #endregion
 
         #region Os
-        public async Task<string> GerarPdfOsAsync(Cliente cliente)
+        public async Task<string> GerarPdfOsAsync(Cliente cliente, Os ordemServico)
         {
-            var pecas = await _bancoLocal.ObterPecasAsync(cliente.OS);
+            var pecas = await _bancoLocal.ObterPecasAsync(ordemServico.OS);
             var marcas = await _bancoLocal.ObterMarcasAsync();
             var tecnico = await _bancoLocal.ObterNovosFuncionariosAsync(pecas.FirstOrDefault()?.Tecnico ?? 0);
             string marcaTexto = string.Join(" - ", marcas.Where(x => !string.IsNullOrWhiteSpace(x.Nome))
                 .OrderBy(x => x.Id).Take(5).Select(x => x.Nome));
 
-            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"OS_{cliente.OS}.pdf");
+            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"OS_{ordemServico.OS}.pdf");
             await Task.Run(() =>
             {
                 using var writer = new PdfWriter(caminho);
@@ -263,10 +263,10 @@ namespace CadastroClientes.Services
                 using var doc = new Document(pdf, PageSize.A4);
                 doc.SetMargins(12, 12, 12, 12);
 
-                AdicionarCabecalho(doc, caminho, cliente.OS, marcaTexto);
-                AdicionarDados(doc, caminho, cliente);
-                AdicionarPeças(doc, caminho, pecas, cliente);
-                AdicionarDadosTecnico(doc, caminho, cliente, tecnico);
+                AdicionarCabecalho(doc, caminho, ordemServico.OS, marcaTexto);
+                AdicionarDados(doc, caminho, cliente, ordemServico);
+                AdicionarPeças(doc, caminho, pecas, cliente, ordemServico);
+                AdicionarDadosTecnico(doc, caminho, cliente, ordemServico, tecnico);
             });
 
             return caminho;
@@ -304,7 +304,7 @@ namespace CadastroClientes.Services
             doc.Add(cabecalho);
         }
 
-        public void AdicionarDados(Document doc, string caminho, Cliente cliente)
+        public void AdicionarDados(Document doc, string caminho, Cliente cliente, Os ordemServico)
         {
             var negrito = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
             var normal = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
@@ -365,17 +365,17 @@ namespace CadastroClientes.Services
 
             dados.AddCell(Campo("Cidade", cliente.CidadeTexto, linha: true));
             dados.AddCell(Campo("CEP", cep, linha: true));
-            dados.AddCell(Campo("Emissão", $"{cliente.DtaEmissao:dd/MM/yyyy}"));
+            dados.AddCell(Campo("Emissão", $"{ordemServico.DtaEmissao:dd/MM/yyyy}"));
 
-            dados.AddCell(Campo("Aparelho", cliente.AparelhoMarcaTexto, linha: true));
-            dados.AddCell(Campo("Código", cliente.Codigo?.ToString(), linha: true));
-            dados.AddCell(Campo("Série", cliente.NroSerie, linha: true));
+            dados.AddCell(Campo("Aparelho", ordemServico.AparelhoMarcaTexto, linha: true));
+            dados.AddCell(Campo("Código", ordemServico.Codigo?.ToString(), linha: true));
+            dados.AddCell(Campo("Série", ordemServico.NroSerie, linha: true));
 
-            dados.AddCell(Campo("Sintoma (defeito)", cliente.Defeito, colunas: 3, linha: true));
+            dados.AddCell(Campo("Sintoma (defeito)", ordemServico.Defeito, colunas: 3, linha: true));
 
-            dados.AddCell(Campo("Cond. Aparelho", cliente.CondAparelho, colunas: 3, linha: true));
+            dados.AddCell(Campo("Cond. Aparelho", ordemServico.CondAparelho, colunas: 3, linha: true));
 
-            if(cliente.Garantia == false)
+            if(ordemServico.Garantia == false)
             {
                 dados.AddCell(Campo("Revendedor", "-"));
                 dados.AddCell(Campo("Data Compra", "-"));
@@ -383,23 +383,23 @@ namespace CadastroClientes.Services
             }
             else
             {
-                dados.AddCell(Campo("Revendedor", cliente.Revenda, linha: true));
-                dados.AddCell(Campo("Data Compra", $"{cliente.DtaCompra:dd/MM/yyyy}", linha: true));
-                dados.AddCell(Campo("Nro NF", cliente.NroNf?.ToString(), linha: true));
+                dados.AddCell(Campo("Revendedor", ordemServico.Revenda, linha: true));
+                dados.AddCell(Campo("Data Compra", $"{ordemServico.DtaCompra:dd/MM/yyyy}", linha: true));
+                dados.AddCell(Campo("Nro NF", ordemServico.NroNf?.ToString(), linha: true));
             }
 
-            dados.AddCell(Campo("Cabo AC", Formatacao.SimOuTraco(cliente.CaboAc)));
-            dados.AddCell(Campo("Controle", Formatacao.SimOuTraco(cliente.CR)));
-            dados.AddCell(Campo("Caixa Acus", Formatacao.SimOuTraco(cliente.CaixaAcust)));
+            dados.AddCell(Campo("Cabo AC", Formatacao.SimOuTraco(ordemServico.CaboAc)));
+            dados.AddCell(Campo("Controle", Formatacao.SimOuTraco(ordemServico.CR)));
+            dados.AddCell(Campo("Caixa Acus", Formatacao.SimOuTraco(ordemServico.CaixaAcust)));
 
-            dados.AddCell(Campo("Base", Formatacao.SimOuTraco(cliente.Base)));
-            dados.AddCell(Campo("Suporte", Formatacao.SimOuTraco(cliente.Suporte)));
-            dados.AddCell(Campo("Outros", cliente.Outros));
+            dados.AddCell(Campo("Base", Formatacao.SimOuTraco(ordemServico.Base)));
+            dados.AddCell(Campo("Suporte", Formatacao.SimOuTraco(ordemServico.Suporte)));
+            dados.AddCell(Campo("Outros", ordemServico.Outros));
 
             doc.Add(dados);
         }
 
-        public void AdicionarPeças(Document doc, string caminho, IEnumerable<Peca> pecas, Cliente cliente)
+        public void AdicionarPeças(Document doc, string caminho, IEnumerable<Peca> pecas, Cliente cliente, Os ordemServico)
         {
             const float alturaLinha = 15;
             var negrito = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
@@ -461,18 +461,18 @@ namespace CadastroClientes.Services
             string txtData = "Data Aprovação: ";
             string dataSelecionado = FormatarData(primeira?.DtaAprovacao);
 
-            if (cliente.Andamento == "Aprovado" || cliente.Andamento == "Entregue")
+            if (ordemServico.Andamento == "Aprovado" || ordemServico.Andamento == "Entregue")
             {
                 txtData = "Data Aprovação:";
                 dataSelecionado = FormatarData(primeira?.DtaAprovacao);
             }
-            else if (cliente.Andamento == "Reprovado" || cliente.Andamento == "Entregue(Reprovado)")
+            else if (ordemServico.Andamento == "Reprovado" || ordemServico.Andamento == "Entregue(Reprovado)")
             {
                 txtData = "Data Reprovação:";
                 dataSelecionado = FormatarData(primeira?.DtaReprovacao);
             }
 
-            datas.Add(Linha($"{txtData} {dataSelecionado}       Data Retirada: {FormatarData(cliente.DtaRetirada)}", 11));
+            datas.Add(Linha($"{txtData} {dataSelecionado}       Data Retirada: {FormatarData(ordemServico.DtaRetirada)}", 11));
 
             var direita = new iText.Layout.Element.Cell(2, 1).SetBorder(iText.Layout.Borders.Border.NO_BORDER)
                 .SetVerticalAlignment(iText.Layout.Properties.VerticalAlignment.MIDDLE).SetPadding(6);
@@ -501,7 +501,7 @@ namespace CadastroClientes.Services
 
         private static string FormatarData(DateTime? data) => data.HasValue && data.Value.Year > 1900 ? data.Value.ToString("dd/MM/yyyy") : "___/___/___";
 
-        public void AdicionarDadosTecnico(Document doc, string caminho, Cliente cliente, IEnumerable<Funcionarios> tecnico, int linhasObservacao = 4)
+        public void AdicionarDadosTecnico(Document doc, string caminho, Cliente cliente, Os ordemServico, IEnumerable<Funcionarios> tecnico, int linhasObservacao = 4)
         {
             var negrito = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
 
@@ -524,7 +524,7 @@ namespace CadastroClientes.Services
             var direita = new iText.Layout.Element.Cell().SetBorder(iText.Layout.Borders.Border.NO_BORDER).SetPadding(6);
 
             direita.Add(Linha("Observações", 12).SetTextAlignment(iText.Layout.Properties.TextAlignment.LEFT));
-            direita.Add(Linha($"{cliente.Observacao}", 10).SetTextAlignment(iText.Layout.Properties.TextAlignment.LEFT));
+            direita.Add(Linha($"{ordemServico.Observacao}", 10).SetTextAlignment(iText.Layout.Properties.TextAlignment.LEFT));
 
             total.AddCell(assinatura);
             total.AddCell(direita);

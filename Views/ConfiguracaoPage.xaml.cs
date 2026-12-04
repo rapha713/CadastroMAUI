@@ -1,5 +1,6 @@
 using CadastroClientes.Data;
 using CadastroClientes.Models;
+using CadastroClientes.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
@@ -9,15 +10,11 @@ public partial class ConfiguracaoPage : ContentPage
 {
     private readonly BancoLocal _bancoLocal;
 
-    private readonly ObservableCollection<Localidades> _localidades = new();
     private Localidades? _localidadesNovaEditar;
     private Localidades? _localidadesParaExcluir;
 
     private Aparelhos? _aparelhosNovaEditar;
-    private Aparelhos? _aparelhosParaDesativar;
-
     private Marcas? _marcasNovaEditar;
-    private Marcas? _marcasParaDesativar;
 
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
@@ -25,8 +22,9 @@ public partial class ConfiguracaoPage : ContentPage
     public ConfiguracaoPage(BancoLocal bancoLocal)
 	{
 		_bancoLocal = bancoLocal;
-		InitializeComponent();
-	}
+        InitializeComponent();
+        AplicarPermissoes();
+    }
 
     protected override async void OnAppearing()
     {
@@ -38,6 +36,16 @@ public partial class ConfiguracaoPage : ContentPage
 
         //if (online)
         //    await ListaClienteAsync(online: true);
+    }
+
+    private async void AplicarPermissoes()
+    {
+        cBotaoFuncionarios.IsVisible = Sessao.EhAdministrador;
+        if (Sessao.EhTecnico)
+        {
+            await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
+            return;
+        }
     }
 
     protected override void OnDisappearing()
@@ -183,10 +191,12 @@ public partial class ConfiguracaoPage : ContentPage
 
     private async void OnSairClicked(object sender, EventArgs e)
     {
-        bool ok = await DisplayAlertAsync("Sair", "Deseja realmente fechar o programa?", "Sim", "Não");
+        bool ok = await DisplayAlertAsync("Sair", "Deseja realmente sair?", "Sim", "Não");
         if (!ok) return;
 
-        Application.Current?.Quit();
+        Sessao.Encerrar();
+
+        await Shell.Current.GoToAsync(nameof(LoginPage));
     }
 
     #region Localidades

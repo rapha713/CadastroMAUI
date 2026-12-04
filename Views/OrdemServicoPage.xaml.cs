@@ -16,8 +16,8 @@ public partial class OrdemServicoPage : ContentPage
     private readonly RelatorioService _relatorioService;
     //private readonly SincronizacaoService _sincronizacao;
     public record ItemLista(int Id, string Texto);
-    private List<Cliente> _todosClientes = new();
-    private List<Cliente> _clientesFiltrados = new();
+    private List<OsLista> _todasOs = new();
+    private List<OsLista> _osFiltradas = new();
 
     public OrdemServicoPage(BancoLocal bancoLocal, ApiService apiService, RelatorioService relatorioService)
 	{
@@ -25,9 +25,8 @@ public partial class OrdemServicoPage : ContentPage
         _bancoLocal = bancoLocal;
         _apiService = apiService;
         _relatorioService = relatorioService;
-        int perfil = 0;
 
-        if(perfil == 1)
+        if(Sessao.EhTecnico)
         {
             cBotaoVoltar.IsVisible = false;
             pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Peça Solicitada" };
@@ -199,13 +198,17 @@ public partial class OrdemServicoPage : ContentPage
     {
         try
         {
-            _todosClientes = (await _bancoLocal.ObterClientesAsync()).OrderByDescending(c => c.DtaEmissao).ToList();
+            var clientes = (await _bancoLocal.ObterClientesAsync()).ToDictionary(c => c.IdCliente);
+            var oss = await _bancoLocal.ObterOSAsync();
+
+            _todasOs = oss.Where(o => clientes.ContainsKey(o.IdCliente)).Select(o => new OsLista(o, clientes[o.IdCliente]))
+                .OrderByDescending(x => x.DtaEmissao).ThenByDescending(x => x.OS).ToList();
 
             AplicarFiltro();
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Erro", $"Não foi possível carregar os clientes: {ex.Message}", "OK");
+            await DisplayAlertAsync("Erro", $"Não foi possível carregar as OS: {ex.Message}", "OK");
         }
     }
 
@@ -214,10 +217,9 @@ public partial class OrdemServicoPage : ContentPage
         string texto = (eFiltros.Text ?? string.Empty).Trim();
         string? campo = pFiltros.SelectedItem as string;
         string? exibicao = pFiltrosAndamento.SelectedItem as string;
-        int perfil = 0;
-
+        
         var cmp = StringComparison.CurrentCultureIgnoreCase;
-        IEnumerable<Cliente> lista = _todosClientes;
+        IEnumerable<OsLista> lista = _todasOs;
 
         if (!string.IsNullOrEmpty(texto) && campo is not null)
         {
@@ -231,12 +233,12 @@ public partial class OrdemServicoPage : ContentPage
             };
         }
 
-        if (perfil == 1 && exibicao is null || exibicao == "Todos")
-            lista = lista.Where(x => x.Andamento == "Vis. Técnica" || x.Andamento == "Aprovado").OrderByDescending(x => x.DtaEmissao);
+        if (Sessao.EhTecnico && exibicao is null || Sessao.EhTecnico && exibicao == "Todos")
+            lista = lista.Where(x => x.Andamento == "Cadastrado" || x.Andamento == "Peça Solicitada").OrderByDescending(x => x.DtaEmissao);
+        else if (exibicao is null)
+            lista = lista.OrderByDescending(x => x.DtaEmissao).ThenBy(x => x.OS).Where(x => x.Andamento != "Entregue" && x.Andamento != "Entregue(Reprovado)"); 
         else if (exibicao is null || exibicao == "Todos")
-            lista = lista.OrderByDescending(x => x.DtaEmissao); 
-        else if (exibicao is null || exibicao == "Todos")
-            lista = lista.OrderByDescending(x => x.DtaEmissao);
+            lista = lista.OrderByDescending(x => x.DtaEmissao).ThenBy(x => x.OS);
         else if (exibicao is null || exibicao == "Entregues")
             lista = lista.Where(c => c.Andamento == "Entregue" || c.Andamento == "Entregue(Reprovado)");
         else if (exibicao is null || exibicao == "Entregue Aprovadas")
@@ -246,8 +248,8 @@ public partial class OrdemServicoPage : ContentPage
         else
             lista = lista.Where(c => string.Equals(c.Andamento, exibicao, cmp));
 
-        _clientesFiltrados = lista.ToList();
-        cvClientes.ItemsSource = _clientesFiltrados;
+        _osFiltradas = lista.ToList();
+        cvClientes.ItemsSource = _osFiltradas;
     }
 
     private static string SomenteDigitos(string? s) =>
@@ -257,37 +259,44 @@ public partial class OrdemServicoPage : ContentPage
     #region Botões
     private async void btnEditarClicked(object sender, EventArgs e)
     {
-        int perfil = 0;
-
-        if(perfil == 1)
+        if(Sessao.EhTecnico)
         {
-            if (sender is Button button && button.BindingContext is Cliente cliente)
+            if (((Button)sender).BindingContext is OsLista item)
             {
-                await Navigation.PushAsync(new TecnicoPage(cliente));
+                var os = item.Os;
+                var cliente = item.Cliente;
+
+                await Navigation.PushAsync(new TecnicoPage(os));
             }
         }
         else
         {
-            if (sender is Button button && button.BindingContext is Cliente cliente)
+            if (((Button)sender).BindingContext is OsLista item)
             {
-                await Navigation.PushAsync(new EditarOsPage(cliente));
+                var os = item.Os;
+                var cliente = item.Cliente;
+
+                await Navigation.PushAsync(new EditarOsPage(cliente, os));
             }
         }
     }
 
     private async void btnImprimirClicked(object sender, EventArgs e)
     {
-        if (sender is not Button botao || botao.BindingContext is not Cliente cliente)
+        if (sender is not Button botao || botao.BindingContext is not OsLista item)
             return;
+        
+        var cliente = item.Cliente;
+        var os = item.Os;
 
         try
         {
             botao.IsEnabled = false;
 
-            string caminho = await _relatorioService.GerarPdfOsAsync(cliente);
+            string caminho = await _relatorioService.GerarPdfOsAsync(cliente, os);
 
             await Launcher.Default.OpenAsync(
-                new OpenFileRequest($"OS {cliente.OS}", new ReadOnlyFile(caminho)));
+                new OpenFileRequest($"OS {os.OS}", new ReadOnlyFile(caminho)));
         }
         catch (Exception ex)
         {
@@ -304,7 +313,7 @@ public partial class OrdemServicoPage : ContentPage
         if (sender is not Button botao)
             return;
 
-        if (_clientesFiltrados.Count == 0)
+        if (_osFiltradas.Count == 0)
         {
             await DisplayAlertAsync("Aviso", "Não há OS na tela para imprimir.", "OK");
             return;
@@ -314,7 +323,7 @@ public partial class OrdemServicoPage : ContentPage
         {
             botao.IsEnabled = false;
 
-            string caminho = await _relatorioService.GerarOsFiltradaAsync(_clientesFiltrados.OrderBy(x => x.OS));
+            string caminho = await _relatorioService.GerarOsFiltradaAsync(_osFiltradas.OrderBy(x => x.OS));
 
             await Launcher.Default.OpenAsync(
                 new OpenFileRequest("OS filtradas", new ReadOnlyFile(caminho)));

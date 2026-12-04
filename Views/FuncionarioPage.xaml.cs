@@ -9,7 +9,6 @@ public partial class FuncionarioPage : ContentPage
 {
     private const double LarguraMinimaDesktop = 700;
 
-    private readonly Funcionarios _funcionarios;
     private readonly BancoLocal _bancoLocal;
     private readonly ApiService _apiService;
     //private readonly SincronizacaoService _sincronizacao;
@@ -23,6 +22,7 @@ public partial class FuncionarioPage : ContentPage
         InitializeComponent();
         _bancoLocal = bancoLocal;
         _apiService = apiService;
+        AplicarPermissoes();
         //_sincronizacao = sincronizacao;
     }
 
@@ -36,6 +36,15 @@ public partial class FuncionarioPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+    }
+
+    private async void AplicarPermissoes()
+    {
+        if (!Sessao.EhAdministrador)
+        {
+            await Shell.Current.GoToAsync(nameof(ClientesPage));
+            return;
+        }
     }
 
     #region PC/Celular

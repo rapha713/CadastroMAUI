@@ -12,6 +12,7 @@ public partial class EditarOsPage : ContentPage
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
     private readonly Cliente _cliente;
+    private readonly Os _ordemServico = new();
     private readonly ObservableCollection<Peca> _pecas = new();
     private readonly BancoLocal _bancoLocal = new();
     private Peca? _pecaNovaEditar;
@@ -22,10 +23,11 @@ public partial class EditarOsPage : ContentPage
     private readonly RelatorioService _relatorioService;
     private bool _alterandoStatus;
 
-    public EditarOsPage(Cliente cliente, RelatorioService? relatorioService = null, Peca? peca = null, BancoLocal bancoLocal = null)
+    public EditarOsPage(Cliente cliente, Os ordemServico, RelatorioService? relatorioService = null, Peca? peca = null, BancoLocal bancoLocal = null)
 	{
 		InitializeComponent();
         _cliente = cliente;
+        _ordemServico = ordemServico;
         _bancoLocal = bancoLocal ?? new BancoLocal();
         _relatorioService = relatorioService ?? new RelatorioService(_bancoLocal);
         _paresData = new()
@@ -75,6 +77,15 @@ public partial class EditarOsPage : ContentPage
             await DisplayAlertAsync("Erro", $"Não foi possível carregar os dados: {ex.Message}", "OK");
         }
     }
+    private async Task CarregarPecasAsync()
+    {
+        _pecas.Clear();
+        foreach (var p in await _bancoLocal.ObterPecasAsync(_ordemServico.OS))
+            _pecas.Add(p);
+
+        cvPecas.ItemsSource = _pecas;
+    }
+
 
     #region Celular/PC
     protected override void OnSizeAllocated(double width, double height)
@@ -240,36 +251,36 @@ public partial class EditarOsPage : ContentPage
         _preenchendo = true;
         try
         {
-            lblTitulo.Text = $"Ordem de Serviço {_cliente.OS}";
+            lblTitulo.Text = $"Ordem de Serviço {_ordemServico.OS}";
 
-            eOs.Text = _cliente.OS.ToString();
-            cbExterno.IsChecked = _cliente.Externo;
+            eOs.Text = _ordemServico.OS.ToString();
+            cbExterno.IsChecked = _ordemServico.Externo;
 
             eNome.Text = _cliente.Nome;
             eTelefone.Text = _cliente.Telefone;
-            eEmissao.Text = _cliente.DtaEmissao.ToString("dd/MM/yyyy");
+            eEmissao.Text = _ordemServico.DtaEmissao.ToString("dd/MM/yyyy");
 
-            pAparelho.SelectedItem = ListasDados.Aparelhos.FirstOrDefault(a => a.Id == _cliente.Aparelho);
-            pMarca.SelectedItem = ListasDados.Marcas.FirstOrDefault(a => a.Id == _cliente.Marca);
-            eCodigo.Text = _cliente.Codigo;
-            eSerie.Text = _cliente.NroSerie;
-            cbGarantia.IsChecked = _cliente.Garantia;
+            pAparelho.SelectedItem = ListasDados.Aparelhos.FirstOrDefault(a => a.Id == _ordemServico.Aparelho);
+            pMarca.SelectedItem = ListasDados.Marcas.FirstOrDefault(a => a.Id == _ordemServico.Marca);
+            eCodigo.Text = _ordemServico.Codigo;
+            eSerie.Text = _ordemServico.NroSerie;
+            cbGarantia.IsChecked = _ordemServico.Garantia;
 
-            eDefeito.Text = _cliente.Defeito;
-            eCondAparelho.Text = _cliente.CondAparelho;
+            eDefeito.Text = _ordemServico.Defeito;
+            eCondAparelho.Text = _ordemServico.CondAparelho;
 
-            cbCabo.IsChecked = _cliente.CaboAc;
-            cbControle.IsChecked = _cliente.CR;
-            cbBase.IsChecked = _cliente.Base;
-            cbSuporte.IsChecked = _cliente.Suporte;
-            cbCaixaAc.IsChecked = _cliente.CaixaAcust;
-            eOutroAcess.Text = _cliente.Outros;
+            cbCabo.IsChecked = _ordemServico.CaboAc;
+            cbControle.IsChecked = _ordemServico.CR;
+            cbBase.IsChecked = _ordemServico.Base;
+            cbSuporte.IsChecked = _ordemServico.Suporte;
+            cbCaixaAc.IsChecked = _ordemServico.CaixaAcust;
+            eOutroAcess.Text = _ordemServico.Outros;
 
-            eRevenda.Text = _cliente.Revenda;
-            eNroNF.Text = _cliente.NroNf;
-            eCompra.Text = _cliente.DtaCompra.ToString("dd/MM/yyyy");
+            eRevenda.Text = _ordemServico.Revenda;
+            eNroNF.Text = _ordemServico.NroNf;
+            eCompra.Text = _ordemServico.DtaCompra.ToString("dd/MM/yyyy");
 
-            string andamento = _cliente.Andamento ?? "";
+            string andamento = _ordemServico.Andamento ?? "";
 
             if (andamento == "Entregue(Reprovado)")
             {
@@ -348,52 +359,52 @@ public partial class EditarOsPage : ContentPage
 
         _cliente.Nome = eNome.Text.Trim();
         _cliente.Telefone = eTelefone.Text?.Trim();
-        _cliente.DtaEmissao = dataEmissao;
+        _ordemServico.DtaEmissao = dataEmissao;
 
         if (pAparelho.SelectedItem is ItemLista ap)
-            _cliente.Aparelho = ap.Id;
+            _ordemServico.Aparelho = ap.Id;
 
         if (pMarca.SelectedItem is ItemLista mc)
-            _cliente.Marca = mc.Id;
+            _ordemServico.Marca = mc.Id;
 
-        _cliente.Codigo = eCodigo.Text?.Trim();
-        _cliente.NroSerie = eSerie.Text?.Trim();
-        _cliente.Defeito = eDefeito.Text?.Trim();
-        _cliente.CondAparelho = eCondAparelho.Text?.Trim();
+        _ordemServico.Codigo = eCodigo.Text?.Trim();
+        _ordemServico.NroSerie = eSerie.Text?.Trim();
+        _ordemServico.Defeito = eDefeito.Text?.Trim();
+        _ordemServico.CondAparelho = eCondAparelho.Text?.Trim();
 
-        _cliente.Garantia = garantia;
+        _ordemServico.Garantia = garantia;
         if (garantia)
         {
-            _cliente.Revenda = eRevenda.Text?.Trim();
-            _cliente.NroNf = eNroNF.Text?.Trim();
-            _cliente.DtaCompra = DateTime.TryParseExact(eCompra.Text, "dd/MM/yyyy",
+            _ordemServico.Revenda = eRevenda.Text?.Trim();
+            _ordemServico.NroNf = eNroNF.Text?.Trim();
+            _ordemServico.DtaCompra = DateTime.TryParseExact(eCompra.Text, "dd/MM/yyyy",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var compra)
                 ? compra : DateTime.MinValue;
         }
         else
         {
-            _cliente.Revenda = null;
-            _cliente.NroNf = null;
-            _cliente.DtaCompra = DateTime.MinValue;
+            _ordemServico.Revenda = null;
+            _ordemServico.NroNf = null;
+            _ordemServico.DtaCompra = DateTime.MinValue;
         }
 
-        _cliente.CaboAc = cbCabo.IsChecked;
-        _cliente.CR = cbControle.IsChecked;
-        _cliente.Base = cbBase.IsChecked;
-        _cliente.Suporte = cbSuporte.IsChecked;
-        _cliente.CaixaAcust = cbCaixaAc.IsChecked;
-        _cliente.Outros = outroAcessorio;
-        _cliente.Acessorio = _cliente.CaboAc || _cliente.CR || _cliente.Base
-                          || _cliente.Suporte || _cliente.CaixaAcust
+        _ordemServico.CaboAc = cbCabo.IsChecked;
+        _ordemServico.CR = cbControle.IsChecked;
+        _ordemServico.Base = cbBase.IsChecked;
+        _ordemServico.Suporte = cbSuporte.IsChecked;
+        _ordemServico.CaixaAcust = cbCaixaAc.IsChecked;
+        _ordemServico.Outros = outroAcessorio;
+        _ordemServico.Acessorio = _ordemServico.CaboAc || _ordemServico.CR || _ordemServico.Base
+                          || _ordemServico.Suporte || _ordemServico.CaixaAcust
                           || !string.IsNullOrWhiteSpace(outroAcessorio);
 
-        _cliente.Externo = cbExterno.IsChecked;
-        _cliente.Andamento = andamento;
+        _ordemServico.Externo = cbExterno.IsChecked;
+        _ordemServico.Andamento = andamento;
 
         try
         {
-            await _bancoLocal.AtualizarClienteAsync(_cliente);
-            await DisplayAlertAsync("Sucesso", $"OS {_cliente.OS} alterada!", "OK");
+            await _bancoLocal.AtualizarOSAsync(_ordemServico);
+            await DisplayAlertAsync("Sucesso", $"OS {_ordemServico.OS} alterada!", "OK");
             await Navigation.PopAsync();
         }
         catch (Exception ex)
@@ -453,7 +464,7 @@ public partial class EditarOsPage : ContentPage
             return;
         }
 
-        var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
+        var peca = _pecaNovaEditar ?? new Peca { OS = _ordemServico.OS };
 
         peca.Nome = ePecaNome.Text.Trim();
         peca.CodigoPeca = (ePecaCodigo.Text ?? string.Empty).Trim();
@@ -464,15 +475,6 @@ public partial class EditarOsPage : ContentPage
 
         FecharGridModal();
         await CarregarPecasAsync();
-    }
-
-    private async Task CarregarPecasAsync()
-    {
-        _pecas.Clear();
-        foreach (var p in await _bancoLocal.ObterPecasAsync(_cliente.OS))
-            _pecas.Add(p);
-
-        cvPecas.ItemsSource = _pecas;
     }
     #endregion
 
@@ -508,10 +510,10 @@ public partial class EditarOsPage : ContentPage
 
     private void OnSalvarNfModal(object sender, EventArgs e)
     {
-        _cliente.Revenda = eRevenda.Text;
-        _cliente.NroNf = eNroNF.Text;
+        _ordemServico.Revenda = eRevenda.Text;
+        _ordemServico.NroNf = eNroNF.Text;
         if (DateTime.TryParseExact(eCompra.Text, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data))
-            _cliente.DtaCompra = data;
+            _ordemServico.DtaCompra = data;
         GridNfModal.IsVisible = false;
     }
     #endregion
@@ -530,7 +532,7 @@ public partial class EditarOsPage : ContentPage
             _alterandoStatus = false;
         }
 
-        var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
+        var peca = _pecaNovaEditar ?? new Peca { OS = _ordemServico.OS };
         AbrirGridDatas(peca, 1);
     }
 
@@ -547,7 +549,7 @@ public partial class EditarOsPage : ContentPage
             _alterandoStatus = false;
         }
 
-        var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
+        var peca = _pecaNovaEditar ?? new Peca { OS = _ordemServico.OS };
         AbrirGridDatas(peca, 2);
     }
 
@@ -592,7 +594,7 @@ public partial class EditarOsPage : ContentPage
 
         try
         {
-            int alteradas = await _bancoLocal.AtualizarDatasPecasAsync(_cliente.OS, 
+            int alteradas = await _bancoLocal.AtualizarDatasPecasAsync(_ordemServico.OS, 
                 aprovacao ? data : null, aprovacao ? null : data);
 
             if (alteradas == 0)
@@ -654,7 +656,7 @@ public partial class EditarOsPage : ContentPage
             if (chkAprova)
                 andamento = true;
 
-            int alteradas = await _bancoLocal.AtualizarEntregaAsync(_cliente.OS, data, valorPago, forma, andamento);
+            int alteradas = await _bancoLocal.AtualizarEntregaAsync(_ordemServico.OS, data, valorPago, forma, andamento);
 
             if (alteradas == 0)
             {
@@ -666,10 +668,10 @@ public partial class EditarOsPage : ContentPage
             FecharGridModal();
             await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
 
-            string caminho = await _relatorioService.GerarPdfOsAsync(_cliente);
+            string caminho = await _relatorioService.GerarPdfOsAsync(_cliente, _ordemServico);
 
             await Launcher.Default.OpenAsync(
-                new OpenFileRequest($"OS {_cliente.OS}", new ReadOnlyFile(caminho)));
+                new OpenFileRequest($"OS {_ordemServico.OS}", new ReadOnlyFile(caminho)));
         }
         catch (Exception ex)
         {

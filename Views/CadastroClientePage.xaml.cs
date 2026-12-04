@@ -15,6 +15,8 @@ public partial class CadastroClientePage : ContentPage
     private Dictionary<DatePicker, Entry> _paresData = null!;
     private List<Cliente> _clientesModal = new();
     private Cliente? _clienteSelecionado;
+    private List<Os> _ordemServicoModal = new();
+    private Os? _ordemServicoSelecionado;
 
     public CadastroClientePage(ApiService apiService, RelatorioService relatorioService)
 	{
@@ -30,6 +32,7 @@ public partial class CadastroClientePage : ContentPage
         pCompra.MaximumDate = DateTime.Today;
         pEmissao.Date = DateTime.Today;
         eEmissao.Text = DateTime.Today.ToString("dd/MM/yyyy");
+        AplicarPermissoes();
     }
 
     protected override async void OnAppearing()
@@ -42,6 +45,15 @@ public partial class CadastroClientePage : ContentPage
 
         //if (online)
         //    await ListaDadosAsync(online: true);
+    }
+
+    private async void AplicarPermissoes()
+    {
+        if (Sessao.EhTecnico)
+        {
+            await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
+            return;
+        }
     }
 
     private async Task ListaDadosAsync(bool online)
@@ -114,7 +126,7 @@ public partial class CadastroClientePage : ContentPage
         eBairro.Text = cliente.Bairro ?? string.Empty;
         pCidade.SelectedItem = (pCidade.ItemsSource as IEnumerable<ItemLista>)?
             .FirstOrDefault(c => c.Id == cliente.Cidade);
-        eCep.Text = cliente.CEP.ToString() ?? string.Empty;
+        eCep.Text = cliente.CEP.ToString();
 
         HabilitarCamposCliente(true);
         FecharGridModal();
@@ -127,11 +139,17 @@ public partial class CadastroClientePage : ContentPage
     private void HabilitarCamposCliente(bool habilitado)
     {
         eNome.IsEnabled = habilitado;
+        eNome.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
         eTelefone.IsEnabled = habilitado;
+        eTelefone.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
         eEndereco.IsEnabled = habilitado;
+        eEndereco.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
         eBairro.IsEnabled = habilitado;
+        eBairro.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
         pCidade.IsEnabled = habilitado;
+        pCidade.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
         eCep.IsEnabled = habilitado;
+        eCep.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
     }
 
     private void LimparCamposCliente()
@@ -173,6 +191,13 @@ public partial class CadastroClientePage : ContentPage
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(telefone))
+        {
+            await DisplayAlertAsync("Erro", "Informe o telefone do cliente.", "OK");
+            eTelefone.Focus();
+            return;
+        }
+
         if (pCidade.SelectedItem is not ItemLista cidade)
         {
             await DisplayAlertAsync("Erro", "Informe a cidade.", "OK");
@@ -184,6 +209,13 @@ public partial class CadastroClientePage : ContentPage
         {
             await DisplayAlertAsync("Erro", "Informe o aparelho.", "OK");
             pAparelho.Focus();
+            return;
+        }
+
+        if (pMarca.SelectedItem is not ItemLista marca)
+        {
+            await DisplayAlertAsync("Erro", "Informe a marca.", "OK");
+            pMarca.Focus();
             return;
         }
 
@@ -199,23 +231,42 @@ public partial class CadastroClientePage : ContentPage
 
         int idCidade = cidade.Id;
         int idAparelho = aparelho.Id;
+        int idMarca = marca.Id;
 
+        MostrarCarregando(true);
         try
         {
-            Guid identificador = Guid.NewGuid();
+            int idCli = _clienteSelecionado?.IdCliente ?? 0;
 
-            var cliente = new Cliente
+            if (idCli == 0)
             {
-                Id = identificador,
-                //OS = 1,
-                Nome = nome,
-                Telefone = telefone,
-                Endereco = eEndereco.Text?.Trim(),
-                Bairro = eBairro.Text?.Trim(),
-                Cidade = idCidade,
-                CEP = int.TryParse(cep, out var c) ? c : null,
+                var existente = await _bancoLocal.ObterClientePorNomeTelefoneAsync(nome, telefone);
+                idCli = existente?.IdCliente ?? 0;
+            }
+
+            if (idCli == 0)
+            {
+                var cliente = new Cliente
+                {
+                    Id = Guid.NewGuid(),
+                    Nome = nome,
+                    Telefone = telefone,
+                    Endereco = eEndereco.Text?.Trim(),
+                    Bairro = eBairro.Text?.Trim(),
+                    Cidade = idCidade,
+                    CEP = int.TryParse(cep, out var c) ? c : null,
+                };
+
+                await _bancoLocal.SalvarClienteAsync(cliente);
+                idCli = cliente.IdCliente;
+            }
+
+            var ordemServico = new Os
+            {
+                IdCliente = idCli,
                 DtaEmissao = emissao,
                 Aparelho = idAparelho,
+                Marca = idMarca,
                 Codigo = eCodigo.Text?.Trim(),
                 NroSerie = eSerie.Text?.Trim(),
                 Defeito = eDefeito.Text?.Trim(),
@@ -235,59 +286,43 @@ public partial class CadastroClientePage : ContentPage
                 Andamento = "Cadastrado"
             };
 
-            //bool conectado;
-
-            //try
-            //{
-            //    conectado = await _apiService.ObterConexaoAsync();
-            //}
-            //catch (HttpRequestException)
-            //{
-            //    conectado = false;
-            //}
-
-            //if (conectado)
-            //{
-            //    bool salvo = await _apiService.CadastrarClienteAsync(cliente);
-
-            //    if (!salvo)
-            //    {
-            //        await DisplayAlertAsync("Erro", "Não foi possível cadastrar o cliente no servidor.", "OK");
-
-            //        return;
-            //    }
-
-            //    await DisplayAlertAsync("Sucesso", "Cliente cadastrado no servidor!", "OK");
-            //}
-            //else
-            //{
-            await _bancoLocal.SalvarClienteAsync(cliente);
-
-            int numeroOs = cliente.OS;
+            int numeroOs = ordemServico.OS;
 
             await DisplayAlertAsync("Sucesso", $"Cliente salvo com a OS {numeroOs}!", "OK");
+            btnCadastrar.IsEnabled = true;
 
             try
             {
-                string caminho = await _relatorioService.GerarNroOsAsync(cliente);
+                string caminho = await _relatorioService.GerarNroOsAsync(ordemServico);
 
                 await Launcher.Default.OpenAsync(
-                    new OpenFileRequest($"OS {cliente.OS}", new ReadOnlyFile(caminho)));
+                    new OpenFileRequest($"OS {ordemServico.OS}", new ReadOnlyFile(caminho)));
             }
             catch (Exception ex)
             {
                 await DisplayAlertAsync("Erro", $"Não foi possível gerar a OS: {ex.Message}", "OK");
             }
-            //}
 
             LimparCampos();
+            await Shell.Current.GoToAsync(nameof(ClientesPage));
         }
         catch (Exception ex)
         {
             await DisplayAlertAsync("Erro", $"Não foi possível cadastrar o cliente: {ex.Message}", "OK");
         }
+        finally
+        {
+            MostrarCarregando(false);
+        }
+    }
 
-        await Shell.Current.GoToAsync(nameof(ClientesPage));
+    private void MostrarCarregando(bool carregando)
+    {
+        spCadastrar.IsVisible = carregando;
+        spCadastrar.IsRunning = carregando;
+
+        btnCadastrar.IsEnabled = !carregando;
+        btnCadastrar.Text = carregando ? string.Empty : "Cadastrar";
     }
 
     private async void OnVoltarClicked(object sender, EventArgs e)
@@ -318,6 +353,7 @@ public partial class CadastroClientePage : ContentPage
         cbSuporte.IsChecked = false;
         cbCaixaAc.IsChecked = false;
         eOutroAcess.Text = string.Empty;
+        _clienteSelecionado = null;
     }
 
     private const double LarguraMinimaDesktop = 700;

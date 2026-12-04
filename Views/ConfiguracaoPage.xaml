@@ -63,7 +63,7 @@
                         <Button Text="Relatórios" Style="{StaticResource BotaoMenu}" />
                     </Border>
 
-                    <Border Style="{StaticResource BordaMenu}">
+                    <Border x:Name="cBotaoFuncionarios" Style="{StaticResource BordaMenu}" >
                         <Button Text="Funcionários" Style="{StaticResource BotaoMenu}" Clicked="OnFuncionarioClicked" />
                     </Border>
 

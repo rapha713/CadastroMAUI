@@ -9,19 +9,18 @@ public partial class TecnicoPage : ContentPage
 {
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
-    private readonly Cliente _cliente;
+    private readonly Os _ordemServico;
     private readonly ObservableCollection<Peca> _pecas = new();
     private readonly BancoLocal _bancoLocal = new();
     private Peca? _pecaNovaEditar;
     private Peca? _pecaParaExcluir;
+    private Os? _ordemServicoNovaEditar;
 
-    private Cliente? _clienteNovaEditar;
-
-    public TecnicoPage(Cliente cliente, Peca? peca = null, BancoLocal bancoLocal = null)
+    public TecnicoPage(Os os, Peca? peca = null, BancoLocal bancoLocal = null)
     {
         InitializeComponent();
-        _cliente = cliente;
         _bancoLocal = bancoLocal ?? new BancoLocal();
+        _ordemServico = os;
 
         pAparelho.ItemsSource = ListasDados.Aparelhos.ToList();
         pAparelho.ItemDisplayBinding = new Binding(nameof(ItemLista.Nome));
@@ -200,61 +199,61 @@ public partial class TecnicoPage : ContentPage
 
     private void CarregarCampos()
     {
-        lblTitulo.Text = $"Ordem de Serviço {_cliente.OS}";
+        lblTitulo.Text = $"Ordem de Serviço {_ordemServico.OS}";
 
-        eOs.Text = _cliente.OS.ToString();
-        cbGarantia.IsChecked = _cliente.Garantia;
-        eEmissao.Text = _cliente.DtaEmissao.ToString("dd/MM/yyyy");
+        eOs.Text = _ordemServico.OS.ToString();
+        cbGarantia.IsChecked = _ordemServico.Garantia;
+        eEmissao.Text = _ordemServico.DtaEmissao.ToString("dd/MM/yyyy");
 
-        pAparelho.SelectedItem = ListasDados.Aparelhos.FirstOrDefault(a => a.Id == _cliente.Aparelho);
-        pMarca.SelectedItem = ListasDados.Marcas.FirstOrDefault(a => a.Id == _cliente.Marca);
-        eCodigo.Text = _cliente.Codigo;
-        eSerie.Text = _cliente.NroSerie;
+        pAparelho.SelectedItem = ListasDados.Aparelhos.FirstOrDefault(a => a.Id == _ordemServico.Aparelho);
+        pMarca.SelectedItem = ListasDados.Marcas.FirstOrDefault(a => a.Id == _ordemServico.Marca);
+        eCodigo.Text = _ordemServico.Codigo;
+        eSerie.Text = _ordemServico.NroSerie;
 
-        eDefeito.Text = _cliente.Defeito;
+        eDefeito.Text = _ordemServico.Defeito;
 
-        eCondAparelho.Text = _cliente.CondAparelho;
+        eCondAparelho.Text = _ordemServico.CondAparelho;
 
-        cbCabo.IsChecked = _cliente.CaboAc;
-        cbControle.IsChecked = _cliente.CR;
-        cbBase.IsChecked = _cliente.Base;
-        cbSuporte.IsChecked = _cliente.Suporte;
-        cbCaixaAc.IsChecked = _cliente.CaixaAcust;
-        eOutroAcess.Text = _cliente.Outros;
+        cbCabo.IsChecked = _ordemServico.CaboAc;
+        cbControle.IsChecked = _ordemServico.CR;
+        cbBase.IsChecked = _ordemServico.Base;
+        cbSuporte.IsChecked = _ordemServico.Suporte;
+        cbCaixaAc.IsChecked = _ordemServico.CaixaAcust;
+        eOutroAcess.Text = _ordemServico.Outros;
     }
 
     private async void OnClickedSalvarOs(object sender, EventArgs e)
     {
         bool garantia = cbGarantia.IsChecked;
         string outroAcessorio = eOutroAcess.Text?.Trim() ?? string.Empty;
-        string andamento = _cliente.Andamento;
+        string andamento = _ordemServico.Andamento;
 
         if (pAparelho.SelectedItem is ItemLista ap)
-            _cliente.Aparelho = ap.Id;
+            _ordemServico.Aparelho = ap.Id;
 
         if (pMarca.SelectedItem is ItemLista mc)
-            _cliente.Marca = mc.Id;
+            _ordemServico.Marca = mc.Id;
 
-        _cliente.Codigo = eCodigo.Text?.Trim();
-        _cliente.NroSerie = eSerie.Text?.Trim();
-        _cliente.Defeito = eDefeito.Text?.Trim();
-        _cliente.CondAparelho = eCondAparelho.Text?.Trim();
-        _cliente.Garantia = garantia;
+        _ordemServico.Codigo = eCodigo.Text?.Trim();
+        _ordemServico.NroSerie = eSerie.Text?.Trim();
+        _ordemServico.Defeito = eDefeito.Text?.Trim();
+        _ordemServico.CondAparelho = eCondAparelho.Text?.Trim();
+        _ordemServico.Garantia = garantia;
 
-        _cliente.CaboAc = cbCabo.IsChecked;
-        _cliente.CR = cbControle.IsChecked;
-        _cliente.Base = cbBase.IsChecked;
-        _cliente.Suporte = cbSuporte.IsChecked;
-        _cliente.CaixaAcust = cbCaixaAc.IsChecked;
-        _cliente.Outros = outroAcessorio;
-        _cliente.Acessorio = _cliente.CaboAc || _cliente.CR || _cliente.Base
-                          || _cliente.Suporte || _cliente.CaixaAcust
+        _ordemServico.CaboAc = cbCabo.IsChecked;
+        _ordemServico.CR = cbControle.IsChecked;
+        _ordemServico.Base = cbBase.IsChecked;
+        _ordemServico.Suporte = cbSuporte.IsChecked;
+        _ordemServico.CaixaAcust = cbCaixaAc.IsChecked;
+        _ordemServico.Outros = outroAcessorio;
+        _ordemServico.Acessorio = _ordemServico.CaboAc || _ordemServico.CR || _ordemServico.Base
+                          || _ordemServico.Suporte || _ordemServico.CaixaAcust
                           || !string.IsNullOrWhiteSpace(outroAcessorio);
 
         if (andamento == "Cadastrado")
-            _cliente.Andamento = "Vist. Técnico";
+            _ordemServico.Andamento = "Vist. Técnico";
         else
-            _cliente.Andamento = "Pronto";
+            _ordemServico.Andamento = "Pronto";
 
         int totalPecas = (cvPecas.ItemsSource as IEnumerable<Peca>)?.Count() ?? 0;
 
@@ -266,8 +265,8 @@ public partial class TecnicoPage : ContentPage
 
         try
         {
-            await _bancoLocal.AtualizarClienteAsync(_cliente);
-            await DisplayAlertAsync("Sucesso", $"OS {_cliente.OS} alterada!", "OK");
+            await _bancoLocal.AtualizarOSAsync(_ordemServico);
+            await DisplayAlertAsync("Sucesso", $"OS {_ordemServico.OS} alterada!", "OK");
             await Navigation.PopAsync();
         }
         catch (Exception ex)
@@ -318,7 +317,7 @@ public partial class TecnicoPage : ContentPage
             return;
         }
 
-        var peca = _pecaNovaEditar ?? new Peca { OS = _cliente.OS };
+        var peca = _pecaNovaEditar ?? new Peca { OS = _ordemServico.OS };
 
         peca.Nome = ePecaNome.Text.Trim();
         peca.CodigoPeca = (ePecaCodigo.Text ?? string.Empty).Trim();
@@ -334,7 +333,7 @@ public partial class TecnicoPage : ContentPage
     private async Task CarregarPecasAsync()
     {
         _pecas.Clear();
-        foreach (var p in await _bancoLocal.ObterPecasAsync(_cliente.OS))
+        foreach (var p in await _bancoLocal.ObterPecasAsync(_ordemServico.OS))
             _pecas.Add(p);
 
         cvPecas.ItemsSource = _pecas;
@@ -366,19 +365,19 @@ public partial class TecnicoPage : ContentPage
     #region Modal Obs
     private void OnAdicionarObservacaoClicked(object sender, EventArgs e)
     {
-        var cliente = (sender as BindableObject)?.BindingContext as Cliente ?? _cliente;
+        var ordemServico = (sender as BindableObject)?.BindingContext as Os ?? _ordemServico;
 
-        AbrirGridModalObs(cliente);
+        AbrirGridModalObs(ordemServico);
     }
 
-    private void AbrirGridModalObs(Cliente? cliente = null)
+    private void AbrirGridModalObs(Os? ordemServico = null)
     {
-        _clienteNovaEditar = cliente;
+        _ordemServicoNovaEditar = ordemServico;
 
-        bool temObservacao = !string.IsNullOrWhiteSpace(cliente?.Observacao);
+        bool temObservacao = !string.IsNullOrWhiteSpace(ordemServico?.Observacao);
 
         lTituloGridModalObs.Text = temObservacao ? "Editar observação" : "Adicionar observação";
-        eObservacao.Text = cliente?.Observacao ?? string.Empty;
+        eObservacao.Text = ordemServico?.Observacao ?? string.Empty;
 
         GridModalObs.IsVisible = true;
         ModalBorderObs.IsVisible = true;
@@ -387,16 +386,16 @@ public partial class TecnicoPage : ContentPage
 
     private async void OnSalvarGridModalObs(object sender, EventArgs e)
     {
-        var cliente = _clienteNovaEditar ?? _cliente;
-        if (cliente is null) return;
+        var ordemServico = _ordemServicoNovaEditar ?? _ordemServico;
+        if (ordemServico is null) return;
 
         string observacao = (eObservacao.Text ?? string.Empty).Trim();
 
         try
         {
-            await _bancoLocal.AtualizarObservacaoAsync(cliente.OS, observacao);
+            await _bancoLocal.AtualizarObservacaoAsync(ordemServico.OS, observacao);
 
-            cliente.Observacao = observacao;
+            ordemServico.Observacao = observacao;
             FecharGridModalObs();
         }
         catch (Exception ex)

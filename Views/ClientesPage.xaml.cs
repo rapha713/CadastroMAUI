@@ -11,6 +11,7 @@ public partial class ClientesPage : ContentPage
 {
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
+    private List<OsLista> _todasOs = new();
     private readonly BancoLocal _bancoLocal;
     private readonly ApiService _apiService;
     //private readonly SincronizacaoService _sincronizacao;
@@ -21,9 +22,21 @@ public partial class ClientesPage : ContentPage
     {
         InitializeComponent();
 
+        AplicarPermissoes();
+
         _bancoLocal = bancoLocal;
         _apiService = apiService;
         //_sincronizacao = sincronizacao;
+    }
+
+    private async void AplicarPermissoes()
+    {
+        cBotaoFuncionarios.IsVisible = Sessao.EhAdministrador;
+        if (Sessao.EhTecnico)
+        {
+            await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
+            return;
+        }
     }
 
     protected override async void OnAppearing()
@@ -32,11 +45,6 @@ public partial class ClientesPage : ContentPage
 
         await ListaDadosAsync(online: false);
         await ListaClienteAsync(online: false);
-
-        //bool online = await _sincronizacao.SincronizarAsync();
-
-        //if (online)
-        //    await ListaClienteAsync(online: true);
     }
 
     private async Task ListaDadosAsync(bool online)
@@ -59,10 +67,14 @@ public partial class ClientesPage : ContentPage
     {
         try
         {
-            var clientes = (await _bancoLocal.ObterClientesAsync()).Where(c => c.Andamento != "Entregue" && c.Andamento != "Entregue(Reprovado)")
-                .OrderByDescending(c => c.DtaEmissao).ToList();
+            var ordemServico = (await _bancoLocal.ObterOSAsync()).Where(c => c.Andamento != "Entregue" && c.Andamento != "Entregue(Reprovado)")
+                .OrderByDescending(c => c.DtaEmissao).ThenBy(x => x.OS).ToList();
+            var clientes = (await _bancoLocal.ObterClientesAsync()).ToDictionary(c => c.IdCliente);
 
-            cvClientes.ItemsSource = clientes;
+            _todasOs = ordemServico.Where(o => clientes.ContainsKey(o.IdCliente)).Select(o => new OsLista(o, clientes[o.IdCliente]))
+                .OrderByDescending(x => x.DtaEmissao).ThenByDescending(x => x.OS).ToList();
+
+            cvClientes.ItemsSource = _todasOs;
             //TotalClientesLabel.Text = clientes.Count.ToString();
 
             //AtualizarResumoSincronizacao(online, clientes.Count(c => !c.Sincronizado));
@@ -175,10 +187,12 @@ public partial class ClientesPage : ContentPage
 
     private async void OnSairClicked(object sender, EventArgs e)
     {
-        bool ok = await DisplayAlertAsync("Sair", "Deseja realmente fechar o programa?", "Sim", "Não");
+        bool ok = await DisplayAlertAsync("Sair", "Deseja realmente sair?", "Sim", "Não");
         if (!ok) return;
 
-        Application.Current?.Quit();
+        Sessao.Encerrar();
+
+        await Shell.Current.GoToAsync(nameof(LoginPage));
     }
 
     //private async void OnSincronizarClienteClicked(object sender, EventArgs e)
