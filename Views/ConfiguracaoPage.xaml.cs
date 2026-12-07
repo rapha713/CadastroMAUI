@@ -48,6 +48,8 @@ public partial class ConfiguracaoPage : ContentPage
         }
     }
 
+    private void OnCidadeCompleted(object sender, EventArgs e) => eUF.Focus();
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
@@ -69,6 +71,7 @@ public partial class ConfiguracaoPage : ContentPage
         AplicarLayout(compacto);
     }
 
+    #region PC/Android
     private void AplicarLayout(bool compacto)
     {
         if (compacto)
@@ -91,8 +94,11 @@ public partial class ConfiguracaoPage : ContentPage
             LogoConfig.IsVisible = true;
 
             btnAddCidade.Text = "+ Cidade";
+            btnAddCidade.WidthRequest = 110;
             btnAddAparelho.Text = "+ Aparelho";
+            btnAddAparelho.WidthRequest = 110;
             btnAddMarca.Text = "+ Marca";
+            btnAddMarca.WidthRequest = 110;
         }
         else
         {
@@ -143,7 +149,9 @@ public partial class ConfiguracaoPage : ContentPage
             colunas.Add(new ColumnDefinition(l));
         return colunas;
     }
+    #endregion
 
+    #region Dados
     private async Task ListaDadosAsync(bool online)
     {
         try
@@ -198,6 +206,7 @@ public partial class ConfiguracaoPage : ContentPage
 
         await Shell.Current.GoToAsync(nameof(LoginPage));
     }
+    #endregion
 
     #region Localidades
     private void OnAdicionarCidadeClicked(object sender, EventArgs e) => AbrirCidadeModal();

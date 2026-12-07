@@ -15,8 +15,6 @@ public partial class CadastroClientePage : ContentPage
     private Dictionary<DatePicker, Entry> _paresData = null!;
     private List<Cliente> _clientesModal = new();
     private Cliente? _clienteSelecionado;
-    private List<Os> _ordemServicoModal = new();
-    private Os? _ordemServicoSelecionado;
 
     public CadastroClientePage(ApiService apiService, RelatorioService relatorioService)
 	{
@@ -151,6 +149,16 @@ public partial class CadastroClientePage : ContentPage
         eCep.IsEnabled = habilitado;
         eCep.BackgroundColor = habilitado ? Colors.White : Colors.LightGray;
     }
+
+    private void OnNomeCompleted(object sender, EventArgs e) => eTelefone.Focus();
+    private void OnTelefoneCompleted(object sender, EventArgs e) => eEmissao.Focus();
+    private void OnEmissaoCompleted(object sender, EventArgs e) => eEndereco.Focus();
+    private void OnEnderecoCompleted(object sender, EventArgs e) => eBairro.Focus();
+    private void OnCodigoCompleted(object sender, EventArgs e) => eSerie.Focus();
+    private void OnSerieCompleted(object sender, EventArgs e) => eDefeito.Focus();
+    private void OnDefeitoCompleted(object sender, EventArgs e) => eCondAparelho.Focus();
+    private void OnRevendaCompleted(object sender, EventArgs e) => eNroNf.Focus();
+    private void OnNroNfCompleted(object sender, EventArgs e) => eCompra.Focus();
 
     private void LimparCamposCliente()
     {
@@ -394,17 +402,21 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cClienteExistente, new(1, 0, 6));
             Posicionar(cNovoCliente, new(1, 6, 6));
 
+            lCliExistente.Text = "Cliente exis.";
+
             Posicionar(cNome, new(2, 0, 12));
 
             Posicionar(cTelefone, new(3, 0, 6));
             Posicionar(cEmissao, new(3, 6, 6));
 
+            //eEmissao.Margin = new Thickness(10, 0, 0, 0);
+
             Posicionar(cEndereco, new(4, 0, 12));
 
             Posicionar(cBairro, new(5, 0, 12));
 
-            Posicionar(cCidade, new(6, 0, 8));
-            Posicionar(cCep, new(6, 8, 4));
+            Posicionar(cCidade, new(6, 0, 7));
+            Posicionar(cCep, new(6, 7, 5));
 
             Posicionar(cAparelho, new(7, 0, 6));
             Posicionar(cMarca, new(7, 6, 6));
@@ -430,15 +442,31 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cCaixaAc, new(14, 0, 4));
             Posicionar(cOutroAcess, new(14, 4, 8));
 
+            lCabo.Text = "Cabo";
+            lControle.Text = "CR";
+            lSuporte.Text = "Sup.";
+            lCaixa.Text = "Cx Acus";
+            lOutroAcess.Text = "Outros";
+            eOutroAcess.Placeholder = "Outros";
+
             Posicionar(cBotoes, new(15, 0, 12));
+            cBotoes.HorizontalOptions = LayoutOptions.Start;
 
-            bEmissao.WidthRequest = 150;
+            bEmissao.WidthRequest = 130;
             bEmissao.HorizontalOptions = LayoutOptions.Start;
-            eEmissao.WidthRequest = 145;
+            eEmissao.Margin = new Thickness(0, 0, 0, 0);
+            eEmissao.WidthRequest = 100;
+            grIconeData.WidthRequest = 25;
+            lblIconeData.HorizontalOptions = LayoutOptions.Start;
+            lblIconeData.VerticalOptions = LayoutOptions.Center;
 
-            bCompra.WidthRequest = 150;
+            bCompra.WidthRequest = 130;
             bCompra.HorizontalOptions = LayoutOptions.Start;
-            eCompra.WidthRequest = 145;
+            eCompra.Margin = new Thickness(0, 0, 0, 0);
+            eCompra.WidthRequest = 100;
+            grIconeCompra.WidthRequest = 25;
+            lblIconeCompra.HorizontalOptions = LayoutOptions.Start;
+            lblIconeCompra.VerticalOptions = LayoutOptions.Center;
         }
         else
         {
@@ -477,14 +505,36 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cCaixaAc, new(7, 4, 2));
             Posicionar(cOutroAcess, new(7, 5, 5));
             Posicionar(cBotoes, new(8, 0, 12));
+            cBotoes.HorizontalOptions = LayoutOptions.End;
+
+            lCliExistente.Text = "Cliente existente";
+            eEmissao.Margin = new Thickness(50, 0, 0, 0);
+            lCabo.Text = "Cabo AC";
+            lControle.Text = "Controle";
+            lSuporte.Text = "Suporte";
+            lCaixa.Text = "Caixa Acus";
+            lOutroAcess.Text = "Outros Acessórios";
+            eOutroAcess.Placeholder = "Outros Acessórios";
 
             bEmissao.WidthRequest = 150;
             bEmissao.HorizontalOptions = LayoutOptions.Start;
+            eEmissao.Margin = new Thickness(50, 0, 0, 0);
             eEmissao.WidthRequest = 145;
+            grIconeData.WidthRequest = 40;
+            lblIconeData.HorizontalOptions = LayoutOptions.Center;
+            lblIconeData.VerticalOptions = LayoutOptions.Center;
 
             bCompra.WidthRequest = 150;
             bCompra.HorizontalOptions = LayoutOptions.Start;
             eCompra.WidthRequest = 145;
+
+            bCompra.WidthRequest = 150;
+            bCompra.HorizontalOptions = LayoutOptions.Start;
+            eCompra.Margin = new Thickness(50, 0, 0, 0);
+            eCompra.WidthRequest = 145;
+            grIconeCompra.WidthRequest = 40;
+            lblIconeCompra.HorizontalOptions = LayoutOptions.Center;
+            lblIconeCompra.VerticalOptions = LayoutOptions.Center;
         }
     }
 

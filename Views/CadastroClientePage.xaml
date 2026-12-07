@@ -56,7 +56,7 @@
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cClienteExistente" Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="3" Spacing="5">
-                        <Label Text="Cliente existente" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lCliExistente" Text="Cliente existente" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" HorizontalOptions="Start">
                             <Button Text="Selecionar" Style="{StaticResource BotaoAzul}" Clicked="OnSelecionarClienteClicked" />
                         </Border>
@@ -66,7 +66,8 @@
                     <VerticalStackLayout x:Name="cNome" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="8" Spacing="5">
                         <Label Text="Nome Completo" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eNome" Style="{StaticResource EntryCampo}" Placeholder="Nome" IsEnabled="False" BackgroundColor="LightGray" />
+                            <Entry x:Name="eNome" Style="{StaticResource EntryCampo}" Placeholder="Nome" IsEnabled="False" 
+                                   BackgroundColor="LightGray" ReturnType="Next" Completed="OnNomeCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -78,7 +79,9 @@
                                    Keyboard="Telephone"
                                    BackgroundColor="LightGray"
                                    IsEnabled="False"
-                                   Placeholder="(11) 11111-1111">
+                                   Placeholder="(11) 11111-1111"
+                                   ReturnType="Next" 
+                                   Completed="OnTelefoneCompleted">
                                 <Entry.Behaviors>
                                     <behaviors:MascaraBehavior Tipo="Telefone" />
                                 </Entry.Behaviors>
@@ -92,14 +95,14 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
 
                                 <Entry x:Name="eEmissao" Style="{StaticResource EntryCampo}" Keyboard="Numeric" Placeholder="dd/mm/aaaa" 
-                                       TextChanged="OnDataTextChanged" Margin="50,0,0,0">
+                                       TextChanged="OnDataTextChanged" ReturnType="Next" Completed="OnEmissaoCompleted">
                                     <Entry.Behaviors>
                                         <behaviors:MascaraBehavior Tipo="Data" />
                                     </Entry.Behaviors>
                                 </Entry>
 
-                                <Grid Grid.Column="1" WidthRequest="40" IsClippedToBounds="True">
-                                    <Label x:Name="lblIconeData" Text="📅" FontSize="15" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Grid x:Name="grIconeData" Grid.Column="1" IsClippedToBounds="True">
+                                    <Label x:Name="lblIconeData" Text="📅" FontSize="15" HorizontalOptions="Start" VerticalOptions="Center" />
 
                                     <DatePicker x:Name="pEmissao" Opacity="0" DateSelected="OnDataSelecionada" />
                                 </Grid>
@@ -112,14 +115,16 @@
                     <VerticalStackLayout x:Name="cEndereco" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="8" Spacing="5">
                         <Label Text="Endereço" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eEndereco" Style="{StaticResource EntryCampo}" BackgroundColor="LightGray" Placeholder="Endereço" IsEnabled="False" />
+                            <Entry x:Name="eEndereco" Style="{StaticResource EntryCampo}" BackgroundColor="LightGray" 
+                                   Placeholder="Endereço" IsEnabled="False" ReturnType="Next" Completed="OnEnderecoCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cBairro" Grid.Row="2" Grid.Column="8" Grid.ColumnSpan="4" Spacing="5">
                         <Label Text="Bairro" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eBairro" Style="{StaticResource EntryCampo}" Placeholder="Bairro" BackgroundColor="LightGray" IsEnabled="False" />
+                            <Entry x:Name="eBairro" Style="{StaticResource EntryCampo}" Placeholder="Bairro" BackgroundColor="LightGray" 
+                                   IsEnabled="False" />
                         </Border>
                     </VerticalStackLayout>
                     
@@ -127,14 +132,16 @@
                     <VerticalStackLayout x:Name="cCidade" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="5">
                         <Label Text="Cidade" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Picker x:Name="pCidade" Style="{StaticResource PickerCampo}" ItemDisplayBinding="{Binding Nome}" BackgroundColor="LightGray" IsEnabled="False" />
+                            <Picker x:Name="pCidade" Style="{StaticResource PickerCampo}" ItemDisplayBinding="{Binding Nome}" 
+                                    BackgroundColor="LightGray" IsEnabled="False" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cCep" Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Spacing="5">
                         <Label Text="CEP" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eCep" Style="{StaticResource EntryCampo}" Placeholder="00000-000" BackgroundColor="LightGray" Keyboard="Numeric" IsEnabled="False">
+                            <Entry x:Name="eCep" Style="{StaticResource EntryCampo}" Placeholder="00000-000" BackgroundColor="LightGray" 
+                                   Keyboard="Numeric" IsEnabled="False" >
                                 <Entry.Behaviors>
                                     <behaviors:MascaraBehavior Tipo="CEP" />
                                 </Entry.Behaviors>
@@ -159,14 +166,16 @@
                     <VerticalStackLayout x:Name="cCodigo" Grid.Row="3" Grid.Column="7" Grid.ColumnSpan="2" Spacing="5">
                         <Label Text="Código" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eCodigo" Style="{StaticResource EntryCampo}" Placeholder="Código" />
+                            <Entry x:Name="eCodigo" Style="{StaticResource EntryCampo}" Placeholder="Código" 
+                                   ReturnType="Next" Completed="OnCodigoCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cSerie" Grid.Row="3" Grid.Column="9" Grid.ColumnSpan="4" Spacing="5">
                         <Label Text="Nro Série" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eSerie" Style="{StaticResource EntryCampo}" Placeholder="Nro Série" />
+                            <Entry x:Name="eSerie" Style="{StaticResource EntryCampo}" Placeholder="Nro Série"
+                                   ReturnType="Next" Completed="OnSerieCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -174,7 +183,8 @@
                     <VerticalStackLayout x:Name="cDefeito" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="12" Spacing="5">
                         <Label Text="Defeito" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Editor x:Name="eDefeito" Placeholder="Defeito" HeightRequest="100" AutoSize="Disabled" TextColor="#0F172A" />
+                            <Entry x:Name="eDefeito" Style="{StaticResource EntryCampo}" Placeholder="Defeito" 
+                                   ReturnType="Next" Completed="OnDefeitoCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -197,14 +207,16 @@
                     <VerticalStackLayout x:Name="cRevenda" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Spacing="5">
                         <Label Text="Revenda" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eRevenda" Style="{StaticResource EntryCampo}" Placeholder="Revenda" IsEnabled="False" BackgroundColor="LightGray" />
+                            <Entry x:Name="eRevenda" Style="{StaticResource EntryCampo}" Placeholder="Revenda" IsEnabled="False" 
+                                   BackgroundColor="LightGray" ReturnType="Next" Completed="OnRevendaCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cNroNf" Grid.Row="6" Grid.Column="3" Grid.ColumnSpan="4" Spacing="5">
                         <Label Text="Número NF" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eNroNf" Style="{StaticResource EntryCampo}" Placeholder="Número NF" IsEnabled="False" BackgroundColor="LightGray"/>
+                            <Entry x:Name="eNroNf" Style="{StaticResource EntryCampo}" Placeholder="Número NF" IsEnabled="False" 
+                                   BackgroundColor="LightGray" ReturnType="Next" Completed="OnNroNfCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -220,7 +232,7 @@
                                     </Entry.Behaviors>
                                 </Entry>
 
-                                <Grid Grid.Column="1" WidthRequest="40" IsClippedToBounds="True">
+                                <Grid x:Name="grIconeCompra" Grid.Column="1" WidthRequest="40" IsClippedToBounds="True">
                                     <Label x:Name="lblIconeCompra" Text="📅" FontSize="15" Opacity="0.4" HorizontalOptions="Center" VerticalOptions="Center" />
 
                                     <DatePicker x:Name="pCompra" Opacity="0" IsEnabled="False" DateSelected="OnDataSelecionada" />
@@ -232,14 +244,14 @@
 
                     <!-- Linha 7 -->
                     <VerticalStackLayout x:Name="cCabo" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Cabo AC" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lCabo" Text="Cabo AC" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbCabo" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cControle" Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Controle" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lControle" Text="Controle" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbControle" Color="YellowGreen" />
                         </Border>
@@ -253,28 +265,28 @@
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cSuporte" Grid.Row="7" Grid.Column="3" Grid.ColumnSpan="1" Spacing="5">
-                        <Label Text="Suporte" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lSuporte" Text="Suporte" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbSuporte" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cCaixaAc" Grid.Row="7" Grid.Column="4" Grid.ColumnSpan="2" Spacing="5">
-                        <Label Text="Caixa Acust" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lCaixa" Text="Caixa Acust" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
                             <CheckBox x:Name="cbCaixaAc" Color="YellowGreen" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cOutroAcess" Grid.Row="7" Grid.Column="5" Grid.ColumnSpan="6" Spacing="5">
-                        <Label Text="Outro Acessório" Style="{StaticResource LabelCampo}" />
+                        <Label x:Name="lOutroAcess" Text="Outros Acessórios" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outro Acessório" />
+                            <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outros Acessórios" />
                         </Border>
                     </VerticalStackLayout>
 
                     <!-- Botões -->
-                    <HorizontalStackLayout x:Name="cBotoes" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="12" HorizontalOptions="End" Spacing="15">
+                    <HorizontalStackLayout x:Name="cBotoes" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="12" Spacing="15">
 
                         <Grid>
                             <Button x:Name="btnCadastrar" Text="Cadastrar" Style="{StaticResource BotaoAzul}" Clicked="OnCadastrarClicked" />

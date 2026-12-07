@@ -109,7 +109,7 @@ public partial class EditarOsPage : ContentPage
         {
             Campos.Padding = new Thickness(15);
 
-            GridCampos.RowDefinitions = CriarLinhas(Enumerable.Repeat(GridLength.Auto, 16).ToArray());
+            GridCampos.RowDefinitions = CriarLinhas(Enumerable.Repeat(GridLength.Auto, 17).ToArray());
             GridCampos.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star, GridLength.Star, GridLength.Star, 
                 GridLength.Star, GridLength.Star);
             GridCampos.RowSpacing = 12;
@@ -118,18 +118,34 @@ public partial class EditarOsPage : ContentPage
             Posicionar(cOs, new(0, 0, 3));
             Posicionar(cExterno, new(0, 3, 3));
 
-            Posicionar(cCabo, new(1, 0, 1));
-            Posicionar(cControle, new(1, 1, 1));
-            Posicionar(cBase, new(1, 2, 1));
-            Posicionar(cSuporte, new(1, 3, 1));
+            Posicionar(cCabo, new(1, 0, 2));
+            Posicionar(cControle, new(1, 2, 2));
+            Posicionar(cBase, new(1, 4, 2));
+            Posicionar(cSuporte, new(1, 6, 2));
+
+            lCabo.Text = "Cabo";
+            cCabo.Margin = new Thickness(0, 0, 0, 0);
+            lCabo.Margin = new Thickness(0, 0, 0, 0);
+            
+            lControle.Text = "CR";
+            cControle.Margin = new Thickness(-30, 0, 0, 0);
+            lControle.Margin = new Thickness(5, 0, 0, 0);
+            
+            cBase.Margin = new Thickness(-60, 0, 0, 0);
+            
+            cSuporte.Margin = new Thickness(-50, 0, 0, 0);
 
             Posicionar(cCaixaAc, new(2, 0, 2));
             Posicionar(cOutroAcess, new(2, 2, 4));
+
+            lCaixaAc.Text = "Cxa Acus";
+            lOutroAcess.Text = "Outro";
 
             Posicionar(cNome, new(3, 0, 6));
 
             Posicionar(cTelefone, new(4, 0, 3));
             Posicionar(cEmissao, new(4, 3, 3));
+            grIconeData.WidthRequest = 25;
 
             Posicionar(cGarantia, new(5, 0, 3));
             Posicionar(cBtnGarantia, new(5, 3, 3));
@@ -144,6 +160,7 @@ public partial class EditarOsPage : ContentPage
             Posicionar(cCondAparelho, new(9, 0, 6));
 
             Posicionar(cGridDados, new(10, 0, 6));
+            btnAdicionarPeca.Text = "+ Peça";
             cGridDados.Padding = new Thickness(10);
             GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
             GridPecasCads.RowSpacing = 0;
@@ -151,15 +168,17 @@ public partial class EditarOsPage : ContentPage
             cvPecas.ItemTemplate = (DataTemplate)Resources["TemplateCard"];
             GridCabecalho.IsVisible = false;
 
-            Posicionar(cCadastro, new(11, 0, 2));
-            Posicionar(cTecnico, new(11, 2, 2));
+            Posicionar(cCadastro, new(11, 0, 3));
+            Posicionar(cTecnico, new(11, 3, 3));
 
-            Posicionar(cAprovado, new(12, 0, 2));
-            Posicionar(cReprovado, new(12, 2, 2));
+            Posicionar(cAprovado, new(12, 0, 3));
+            Posicionar(cReprovado, new(12, 3, 3));
 
-            Posicionar(cSolicitado, new(13, 0, 2));
-            Posicionar(cPronto, new(13, 2, 2));
-            Posicionar(cEntregue, new(13, 4, 2));
+            Posicionar(cSolicitado, new(13, 0, 3));
+            Posicionar(cSeparado, new(13, 3, 3));
+            
+            Posicionar(cPronto, new(14, 0, 3));
+            Posicionar(cEntregue, new(14, 3, 3));
 
             cBotaoConfirmar.WidthRequest = -1;
             cBotaoConfirmar.HorizontalOptions = LayoutOptions.Fill;
@@ -186,6 +205,18 @@ public partial class EditarOsPage : ContentPage
             Posicionar(cCaixaAc, new(0, 7, 2));
             Posicionar(cOutroAcess, new(0, 8, 6));
 
+            lCabo.Text = "Cabo AC";
+            lControle.Text = "Controle";
+            lCaixaAc.Text = "Caixa Acus";
+            lOutroAcess.Text = "Outros Acessorios";
+
+            cCabo.Margin = new Thickness(0, 0, 0, 0);
+            lCabo.Margin = new Thickness(0, 0, 0, 0);
+            cControle.Margin = new Thickness(0, 0, 0, 0);
+            lControle.Margin = new Thickness(0, 0, 0, 0);
+            cBase.Margin = new Thickness(0, 0, 0, 0);
+            cSuporte.Margin = new Thickness(0, 0, 0, 0);
+
             Posicionar(cNome, new(1, 0, 8));
             Posicionar(cTelefone, new(1, 8, 2));
             Posicionar(cGarantia, new(1, 10, 1));
@@ -196,12 +227,14 @@ public partial class EditarOsPage : ContentPage
             Posicionar(cCodigo, new(2, 4, 2));
             Posicionar(cSerie, new(2, 6, 4));
             Posicionar(cEmissao, new(2, 10, 2));
+            grIconeData.WidthRequest = 40;
 
             Posicionar(cDefeito, new(3, 0, 12));
 
             Posicionar(cCondAparelho, new(4, 0, 12));
 
             Posicionar(cGridDados, new(5, 0, 12));
+            btnAdicionarPeca.Text = "+ Adicionar peça";
             GridPecasCads.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Star);
             GridPecasCads.RowSpacing = 0;
 
@@ -213,10 +246,11 @@ public partial class EditarOsPage : ContentPage
             Posicionar(cAprovado, new(6, 2, 1));
             Posicionar(cReprovado, new(6, 3, 1));
             Posicionar(cSolicitado, new(6, 4, 1));
-            Posicionar(cPronto, new(6, 5, 1));
-            Posicionar(cEntregue, new(6, 6, 1));
-            Posicionar(cBotaoConfirmar, new(6, 7, 3));
-            Posicionar(cBotaoVoltar, new(6, 10, 3));
+            Posicionar(cSeparado, new(6, 5, 1));
+            Posicionar(cPronto, new(6, 6, 1));
+            Posicionar(cEntregue, new(6, 7, 1));
+            Posicionar(cBotaoConfirmar, new(6, 8, 2));
+            Posicionar(cBotaoVoltar, new(6, 10, 2));
         }
     }
 
@@ -328,6 +362,18 @@ public partial class EditarOsPage : ContentPage
         }
     }
 
+    private void OnNomeCompleted(object sender, EventArgs e) => eTelefone.Focus();
+    private void OnTelefoneCompleted(object sender, EventArgs e) => eEmissao.Focus();
+    private void OnEmissaoCompleted(object sender, EventArgs e) => eCodigo.Focus();
+    private void OnCodigoCompleted(object sender, EventArgs e) => eSerie.Focus();
+    private void OnSerieCompleted(object sender, EventArgs e) => eDefeito.Focus();
+    private void OnDefeitoCompleted(object sender, EventArgs e) => eCondAparelho.Focus();
+    private void OnPecaCompleted(object sender, EventArgs e) => ePecaCodigo.Focus();
+    private void OnPecaCodigoCompleted(object sender, EventArgs e) => ePecaQtde.Focus();
+    private void OnQtdeCompleted(object sender, EventArgs e) => ePecaValor.Focus();
+    private void OnRevendaCompleted(object sender, EventArgs e) => eNroNF.Focus();
+    private void OnNroNFCompleted(object sender, EventArgs e) => eCompra.Focus();
+
     #region Botoes
     private async void OnClickedSalvarOs(object sender, EventArgs e)
     {
@@ -351,6 +397,7 @@ public partial class EditarOsPage : ContentPage
 
         string andamento =
             cbPronto.IsChecked ? "Pronto" :
+            cbSeparado.IsChecked ? "Separado p/ Montagem" :
             cbSolicitado.IsChecked ? "Peça Solicitada" :
             cbReprovado.IsChecked ? "Reprovado" :
             cbAprovado.IsChecked ? "Aprovado" :

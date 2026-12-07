@@ -192,6 +192,11 @@
                 <Setter Property="Stroke" Value="#d4b287" />
             </DataTrigger>
 
+            <DataTrigger TargetType="Border" Binding="{Binding Andamento}" Value="Separado p/ Montagem">
+                <Setter Property="BackgroundColor" Value="#bff5ec" />
+                <Setter Property="Stroke" Value="#84d1c4" />
+            </DataTrigger>
+
             <DataTrigger TargetType="Border" Binding="{Binding Andamento}" Value="Pronto">
                 <Setter Property="BackgroundColor" Value="#33b52a" />
                 <Setter Property="Stroke" Value="#1d6b18" />

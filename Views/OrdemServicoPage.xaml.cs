@@ -29,12 +29,13 @@ public partial class OrdemServicoPage : ContentPage
         if(Sessao.EhTecnico)
         {
             cBotaoVoltar.IsVisible = false;
-            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Peça Solicitada" };
+            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Separado p/ Montagem" };
         }
         else
         {
             cBotaoVoltar.IsVisible = true;
-            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Vist.Técnico", "Aprovado", "Reprovado", "Peça Solicitada", "Pronto", "Entregues", "Entregue Aprovadas", "Entregue Reprovadas" };
+            pFiltrosAndamento.ItemsSource = new List<string> { "Todos", "Cadastrado", "Vist.Técnico", "Aprovado", "Reprovado", "Peça Solicitada", 
+                "Separado p/ Montagem", "Pronto", "Entregues", "Entregue Aprovadas", "Entregue Reprovadas" };
         }
         //_sincronizacao = sincronizacao;
     }
@@ -96,7 +97,8 @@ public partial class OrdemServicoPage : ContentPage
             Posicionar(cFiltroAndamento, new(3, 0, 1));
             Posicionar(cBotaoImprimirFiltrados, new(3, 1, 1));
 
-            btnImprimirFiltradas.Text = "Imprimir OSs";
+            btnImprimirFiltradas.Text = "Imprimir OS";
+            eFiltros.Placeholder = "Pesquisar";
 
             GridOS.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
             GridOS.RowSpacing = 0;
@@ -234,7 +236,7 @@ public partial class OrdemServicoPage : ContentPage
         }
 
         if (Sessao.EhTecnico && exibicao is null || Sessao.EhTecnico && exibicao == "Todos")
-            lista = lista.Where(x => x.Andamento == "Cadastrado" || x.Andamento == "Peça Solicitada").OrderByDescending(x => x.DtaEmissao);
+            lista = lista.Where(x => x.Andamento == "Cadastrado" || x.Andamento == "Separado p/ Montagem").OrderByDescending(x => x.DtaEmissao);
         else if (exibicao is null)
             lista = lista.OrderByDescending(x => x.DtaEmissao).ThenBy(x => x.OS).Where(x => x.Andamento != "Entregue" && x.Andamento != "Entregue(Reprovado)"); 
         else if (exibicao is null || exibicao == "Todos")

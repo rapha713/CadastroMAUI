@@ -22,6 +22,12 @@ public partial class FuncionarioPage : ContentPage
         InitializeComponent();
         _bancoLocal = bancoLocal;
         _apiService = apiService;
+
+        var info = DeviceDisplay.Current.MainDisplayInfo;
+        double larguraDp = info.Width / info.Density;
+        _compacto = larguraDp < LarguraMinimaDesktop;
+        AplicarLayout(_compacto.Value);
+
         AplicarPermissoes();
         //_sincronizacao = sincronizacao;
     }
@@ -46,6 +52,9 @@ public partial class FuncionarioPage : ContentPage
             return;
         }
     }
+
+    private void OnDocumentoCompleted(object sender, EventArgs e) => eLogin.Focus();
+    private void OnLoginCompleted(object sender, EventArgs e) => eSenha.Focus();
 
     #region PC/Celular
     protected override void OnSizeAllocated(double width, double height)

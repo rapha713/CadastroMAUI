@@ -148,14 +148,14 @@
                     <VerticalStackLayout x:Name="cCodigo" Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" Spacing="5">
                         <Label Text="Código" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eCodigo" Style="{StaticResource EntryCampo}" Placeholder="Código" />
+                            <Entry x:Name="eCodigo" Style="{StaticResource EntryCampo}" Placeholder="Código" ReturnType="Next" Completed="OnCodigoCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cSerie" Grid.Row="1" Grid.Column="6" Grid.ColumnSpan="4" Spacing="5">
                         <Label Text="Nro Série" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Entry x:Name="eSerie" Style="{StaticResource EntryCampo}" Placeholder="Nro Série" />
+                            <Entry x:Name="eSerie" Style="{StaticResource EntryCampo}" Placeholder="Nro Série" ReturnType="Next" Completed="OnSerieCompleted" />
                         </Border>
                     </VerticalStackLayout>
     
@@ -163,7 +163,7 @@
                     <VerticalStackLayout x:Name="cDefeito" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="12" Spacing="5">
                         <Label Text="Defeito" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
-                            <Editor x:Name="eDefeito" Placeholder="Defeito" HeightRequest="100" AutoSize="Disabled" TextColor="#0F172A" />
+                            <Entry x:Name="eDefeito" Style="{StaticResource EntryCampo}" Placeholder="Defeito" ReturnType="Next" Completed="OnDefeitoCompleted" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -323,17 +323,17 @@
                     <Label x:Name="lTituloGridModal" Text="Adicionar Peça"
                        FontSize="20" FontAttributes="Bold" TextColor="#0F172A" />
 
-                    <Label Text="PARA ADICIONAR MÃO DE OBRA LANCE O CODIGO PEÇA COMO 0" FontSize="10" FontAttributes="Bold"
+                    <Label Text="MÃO DE OBRA INFORME O CODIGO PEÇA COMO 0" FontSize="10" FontAttributes="Bold"
                         TextColor="#0F172A" VerticalOptions="Center" Margin="20,0,0,0" />
 
                     <Label Text="Peça" TextColor="#475569" />
                     <Border Style="{StaticResource BordaCampo}">
-                        <Entry x:Name="ePecaNome" Style="{StaticResource EntryCampo}" />
+                        <Entry x:Name="ePecaNome" Style="{StaticResource EntryCampo}" ReturnType="Next" Completed="OnPecaCompleted" />
                     </Border>
 
                     <Label Text="Código Peça" TextColor="#475569" />
                     <Border Style="{StaticResource BordaCampo}">
-                        <Entry x:Name="ePecaCodigo" Style="{StaticResource EntryCampo}" />
+                        <Entry x:Name="ePecaCodigo" Style="{StaticResource EntryCampo}" ReturnType="Next" Completed="OnPecaCodigoCompleted" />
                     </Border>
 
                     <Label Text="Quantidade" TextColor="#475569" />

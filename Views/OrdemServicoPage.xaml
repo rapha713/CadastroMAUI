@@ -34,7 +34,15 @@
                     <HorizontalStackLayout Grid.Column="6" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
                         <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
 
-                        <Button Text="Imprimir" Margin="-5,0,-5,0" Style="{StaticResource BotaoImprimir}" Clicked="btnImprimirClicked" />
+                        <Button Text="Imprimir" Margin="-5,0,-5,0"
+                                Style="{StaticResource BotaoImprimir}"
+                                Clicked="btnImprimirClicked">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Andamento}" Value="Pronto">
+                                    <Setter Property="Style" Value="{StaticResource BotaoMenu}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
                     </HorizontalStackLayout>
                 </Grid>
                 <BoxView HeightRequest="2" Color="#E2E8F0" />
@@ -78,7 +86,16 @@
 
                     <HorizontalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="8" Margin="0,8,0,0">
                         <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="btnEditarClicked" />
-                        <Button Text="Imprimir" Style="{StaticResource BotaoImprimir}" Clicked="btnImprimirClicked" />
+
+                        <Button Text="Imprimir"
+                                Style="{StaticResource BotaoImprimir}"
+                                Clicked="btnImprimirClicked">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Andamento}" Value="Pronto">
+                                    <Setter Property="Style" Value="{StaticResource BotaoMenu}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
                     </HorizontalStackLayout>
                 </Grid>
             </Border>
@@ -91,33 +108,6 @@
                 <Setter.Value>
                     <RoundRectangle CornerRadius="8" />
                 </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="BotaoMenu" TargetType="Button" BasedOn="{StaticResource BotaoAzul}">
-            <Setter Property="BackgroundColor" Value="#fff" />
-            <Setter Property="VisualStateManager.VisualStateGroups">
-                <VisualStateGroupList>
-                    <VisualStateGroup x:Name="CommonStates">
-                        <VisualState x:Name="Normal">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="#fff" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="PointerOver">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="#c9c9c9" />
-                                <Setter Property="TextColor" Value="Black" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="Pressed">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="#757575" />
-                                <Setter Property="TextColor" Value="White" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateGroupList>
             </Setter>
         </Style>
 

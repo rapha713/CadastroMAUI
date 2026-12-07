@@ -21,6 +21,7 @@ namespace CadastroClientes
         {
             try
             {
+                await BancoLocal.PrepararBancoAsync();
                 await bancoLocal.InicializarAsync();
 
                 Debug.WriteLine("Banco SQLite inicializado com sucesso.");

@@ -27,21 +27,25 @@ public partial class LoginPage : ContentPage
             UserEntry.Text = Preferences.Get("ultimo_login", string.Empty);
     }
 
+    private void OnUserCompleted(object sender, EventArgs e)
+    {
+        SenhaEntry.Focus();
+    }
+
     private void OnMostrarSenhaClicked(object sender, EventArgs e)
     {
         _mostrarSenha = !_mostrarSenha;
 
         SenhaEntry.IsPassword = !_mostrarSenha;
 
-        ((Button)sender).Text = _mostrarSenha
-            ? "Ocultar"
-            : "Mostrar";
+        ((Button)sender).Text = _mostrarSenha ? "Ocultar" : "Mostrar";
     }
 
     private async void OnEntrarClicked(object sender, EventArgs e)
     {
         string login = UserEntry.Text?.Trim() ?? string.Empty;
         string senha = SenhaEntry.Text ?? string.Empty;
+        FecharTeclado();
 
         MensagemLabel.IsVisible = false;
 
@@ -100,6 +104,17 @@ public partial class LoginPage : ContentPage
             await Shell.Current.GoToAsync(nameof(ClientesPage));
             return;
         }
+    }
+
+    private void FecharTeclado()
+    {
+        SenhaEntry.Unfocus();
+        UserEntry.Unfocus();
+
+#if ANDROID || IOS
+        _ = SenhaEntry.HideSoftInputAsync(CancellationToken.None);
+        _ = UserEntry.HideSoftInputAsync(CancellationToken.None);
+#endif
     }
 
     private void MostrarMensagem(string mensagem)

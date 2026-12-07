@@ -71,6 +71,8 @@
                                 TextColor="#0F172A"
                                 PlaceholderColor="#94A3B8"
                                 BackgroundColor="White"
+                                ReturnType="Next"
+                                Completed="OnUserCompleted"
                                 ClearButtonVisibility="WhileEditing" />
 
                         </Border>

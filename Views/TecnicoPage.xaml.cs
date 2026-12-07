@@ -197,6 +197,12 @@ public partial class TecnicoPage : ContentPage
     }
     #endregion
 
+    private void OnCodigoCompleted(object sender, EventArgs e) => eSerie.Focus();
+    private void OnSerieCompleted(object sender, EventArgs e) => eDefeito.Focus();
+    private void OnDefeitoCompleted(object sender, EventArgs e) => eCondAparelho.Focus();
+    private void OnPecaCompleted(object sender, EventArgs e) => ePecaCodigo.Focus();
+    private void OnPecaCodigoCompleted(object sender, EventArgs e) => ePecaQtde.Focus();
+
     private void CarregarCampos()
     {
         lblTitulo.Text = $"Ordem de Serviço {_ordemServico.OS}";
