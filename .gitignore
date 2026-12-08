@@ -362,3 +362,14 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /Data/BancoLocal.cs
+/Resources/Images/elecon.png
+/Resources/Images/fundo.png
+/Resources/Images/splash.png
+/Resources/Splash/splash1.png
+/Resources/Splash/splash2.png
+/Resources/Splash/splash3.png
+/Resources/AppIcon/appicon1.png
+/Resources/AppIcon/fundobranco.png
+/Resources/AppIcon/appicon.svg
+/Resources/AppIcon/fundobranco.png
+/Resources/Raw/EleconApp.db3

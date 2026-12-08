@@ -3,172 +3,160 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              Shell.NavBarIsVisible="False"
              x:Class="CadastroClientes.Views.LoginPage"
-             Title="LoginPage">
+             Title="LoginPage"
+             BackgroundColor="AliceBlue">
 
-    <ScrollView>
-        <Grid Padding="24" MinimumHeightRequest="650">
-            <Border
-                x:Name="CardLogin"
-                BackgroundColor="White"
-                Stroke="White"
-                StrokeThickness="1"
-                Padding="30"
-                HorizontalOptions="Center"
-                VerticalOptions="Center">
+    <Grid x:Name="Raiz" BackgroundColor="AliceBlue">
 
+        <ScrollView VerticalOptions="Center">
+            <Border x:Name="CartaoLogin"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    Padding="20"
+                    Margin="5"
+                    MaximumWidthRequest="1000"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="20" />
+                    <RoundRectangle CornerRadius="16" />
                 </Border.StrokeShape>
 
-                <VerticalStackLayout Spacing="20">
-                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Border Background="Transparent"
-                                WidthRequest="200"
-                                HeightRequest="100"
-                                Padding="10"
-                                StrokeThickness="0"
-                                HorizontalOptions="Center">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="16" />
-                            </Border.StrokeShape>
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
 
-                            <Image Source="logoelecon.png"
-                                   Aspect="AspectFit"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <Label
-                            Text="Bem Vindo"
-                            FontSize="24"
-                            FontAttributes="Bold"
-                            TextColor="#0F172A"
-                            HorizontalTextAlignment="Center" />
-                    </VerticalStackLayout>
-                    <BoxView
-                        HeightRequest="1"
-                        Color="#E2E8F0" />
+                    <Grid x:Name="HeaderGrid" Grid.Row="0" Padding="120,10">
+                        <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                            
+                            <Border x:Name="LogoBorder"
+                                    WidthRequest="400"
+                                    HeightRequest="200"
+                                    Padding="10"
+                                    StrokeThickness="0"
+                                    HorizontalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="16" />
+                                </Border.StrokeShape>
 
-                    <VerticalStackLayout Spacing="6">
-
-                        <Label
-                            Text="Usuário"
-                            FontSize="14"
-                            FontAttributes="Bold"
-                            TextColor="#334155" />
-
-                        <Border
-                            Stroke="#CBD5E1"
-                            StrokeThickness="1"
-                            Padding="12,2">
-
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="8" />
-                            </Border.StrokeShape>
-
-                            <Entry
-                                x:Name="UserEntry"
-                                Placeholder="Digite seu usuário"
-                                TextColor="#0F172A"
-                                PlaceholderColor="#94A3B8"
-                                BackgroundColor="White"
-                                ReturnType="Next"
-                                Completed="OnUserCompleted"
-                                ClearButtonVisibility="WhileEditing" />
-
-                        </Border>
-
-                    </VerticalStackLayout>
-
-                    <VerticalStackLayout Spacing="6">
-
-                        <Label
-                            Text="Senha"
-                            FontSize="14"
-                            FontAttributes="Bold"
-                            TextColor="#334155" />
-
-                        <Border
-                            Stroke="#CBD5E1"
-                            StrokeThickness="1"
-                            Padding="12,2">
-
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="8" />
-                            </Border.StrokeShape>
-
-                            <Grid ColumnDefinitions="*,Auto">
-
-                                <Entry
-                                    x:Name="SenhaEntry"
-                                    Placeholder="Digite sua senha"
-                                    IsPassword="True"
-                                    TextColor="#0F172A"
-                                    PlaceholderColor="#94A3B8"
-                                    BackgroundColor="White"
-                                    ReturnType="Go"
-                                    Completed="OnEntrarClicked" />
-
-                                <Button
-                                    Grid.Column="1"
-                                    Text="Mostrar"
-                                    FontSize="12"
-                                    TextColor="#2563EB"
-                                    BackgroundColor="Transparent"
-                                    Padding="6,0"
-                                    Clicked="OnMostrarSenhaClicked" />
-
-                            </Grid>
-
-                        </Border>
-
-                    </VerticalStackLayout>
-
-                    <Grid ColumnDefinitions="Auto,*">
-
-                        <CheckBox
-                            x:Name="LembrarEmailCheckBox"
-                            Color="#2563EB"
-                            VerticalOptions="Center" />
-
-                        <Label
-                            Grid.Column="1"
-                            Text="Lembrar login"
-                            FontSize="13"
-                            TextColor="#475569"
-                            VerticalOptions="Center" />
+                                <Image Source="logoelecon.png"
+                                       Aspect="AspectFit"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <Label x:Name="lblBemVindo" 
+                                   Text="Bem Vindo"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A"
+                                   HorizontalTextAlignment="Center" />
+                            
+                        </VerticalStackLayout>
 
                     </Grid>
 
-                    <Button
-                        x:Name="EntrarButton"
-                        Text="Entrar"
-                        BackgroundColor="#2563EB"
-                        TextColor="White"
-                        FontAttributes="Bold"
-                        FontSize="15"
-                        HeightRequest="50"
-                        CornerRadius="10"
-                        Clicked="OnEntrarClicked" />
+                    <Grid x:Name="LoginGrid" Grid.Row="1"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="16"
+                          Padding="20,10"
+                          MaximumWidthRequest="400"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Start">
 
-                    <Label
-                        x:Name="MensagemLabel"
-                        Text=""
-                        TextColor="#cf4646"
-                        FontSize="13"
-                        IsVisible="False" />
+                        <VerticalStackLayout x:Name="CampoUsuario" Grid.Row="0" Spacing="6" WidthRequest="650">
+                            <Label Text="Usuário" FontSize="14" FontAttributes="Bold" TextColor="#334155" />
 
-                    <Label
-                        Text="Elecon Assistência Técnica"
-                        FontSize="12"
-                        TextColor="#94A3B8"
-                        HorizontalTextAlignment="Center"
-                        Margin="0,8,0,0" />
+                            <Border Stroke="#CBD5E1" StrokeThickness="1" Padding="12,2">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
 
-                </VerticalStackLayout>
+                                <Entry x:Name="UserEntry"
+                                       Placeholder="Digite seu usuário"
+                                       TextColor="#0F172A"
+                                       PlaceholderColor="#94A3B8"
+                                       BackgroundColor="White"
+                                       ReturnType="Next"
+                                       Completed="OnUserCompleted"
+                                       ClearButtonVisibility="WhileEditing" />
+                            </Border>
+                        </VerticalStackLayout>
 
+                        <VerticalStackLayout x:Name="CampoSenha" Grid.Row="1" Spacing="6" WidthRequest="650">
+                            <Label Text="Senha" FontSize="14" FontAttributes="Bold" TextColor="#334155" />
+
+                            <Border Stroke="#CBD5E1" StrokeThickness="1" Padding="12,2">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Entry x:Name="SenhaEntry"
+                                           Placeholder="Digite sua senha"
+                                           IsPassword="True"
+                                           TextColor="#0F172A"
+                                           PlaceholderColor="#94A3B8"
+                                           BackgroundColor="White"
+                                           ReturnType="Go"
+                                           Completed="OnEntrarClicked" />
+
+                                    <Button Grid.Column="1"
+                                            Text="Mostrar"
+                                            FontSize="12"
+                                            TextColor="#2563EB"
+                                            BackgroundColor="Transparent"
+                                            Padding="6,0"
+                                            Clicked="OnMostrarSenhaClicked" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <HorizontalStackLayout Grid.Row="2" HorizontalOptions="Center" Spacing="4">
+                            <CheckBox x:Name="LembrarEmailCheckBox" Color="#2563EB" VerticalOptions="Center" />
+                            <Label Text="Lembrar login" FontSize="13" TextColor="#475569" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <Grid x:Name="ButtonGrid" Grid.Row="2"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="8"
+                          Padding="20,10,20,20"
+                          MaximumWidthRequest="400"
+                          HorizontalOptions="Fill">
+
+                        <Grid Grid.Row="0">
+                            <Button
+                                x:Name="EntrarButton"
+                                Text="Entrar"
+                                BackgroundColor="#2563EB"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                HeightRequest="50"
+                                CornerRadius="10"
+                                Clicked="OnEntrarClicked" />
+                        </Grid>
+
+                        <Grid Grid.Row="1">
+                            <Label
+                                x:Name="MensagemLabel"
+                                Text=""
+                                TextColor="#cf4646"
+                                FontSize="13"
+                                IsVisible="False" />
+                        </Grid>
+
+                        <Grid Grid.Row="2">
+                            <Label
+                                Text="Elecon Assistência Técnica"
+                                FontSize="12"
+                                TextColor="#94A3B8"
+                                HorizontalTextAlignment="Center"
+                                Margin="0,8,0,0" />
+                        </Grid>
+
+                    </Grid>
+                </Grid>
             </Border>
-
-        </Grid>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>

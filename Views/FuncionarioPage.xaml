@@ -27,6 +27,160 @@
 
     <Grid>
         <Grid x:Name="Raiz" ColumnDefinitions="240,*" RowDefinitions="*">
+
+            <Grid x:Name="BarraTopo"
+                  Grid.Row="0" Grid.Column="0"
+                  IsVisible="False"
+                  BackgroundColor="#16315e"
+                  ColumnDefinitions="Auto,*"
+                  Padding="10,8">
+
+                <Button Text="☰"
+                        FontSize="26"
+                        TextColor="White"
+                        BackgroundColor="Transparent"
+                        WidthRequest="56"
+                        Clicked="OnAbrirMenuClicked" />
+
+                <Image Grid.Column="1"
+                       Source="logoelecon.png"
+                       HeightRequest="40"
+                       Aspect="AspectFit"
+                       HorizontalOptions="Center" />
+            </Grid>
+
+            <Grid
+                x:Name="Conteudo"
+                Grid.Column="1"
+                Padding="30"
+                RowDefinitions="Auto,Auto,*"
+                RowSpacing="24"
+                BackgroundColor="#16315e">
+
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+
+                    <VerticalStackLayout Spacing="4">
+
+                        <Label
+                            x:Name="lblFuncionario"
+                            Text="Elecon Assistência Técnica"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="White" />
+
+                        <Image
+                            x:Name="LogoFuncionario"
+                            Source="logoelecon.png"
+                            Aspect="AspectFit"
+                            HeightRequest="80"
+                            HorizontalOptions="Start" />
+
+                        <Label
+                            Text="Funcionários cadastrados"
+                            FontSize="14"
+                            TextColor="#8f96a1" />
+
+                    </VerticalStackLayout>
+
+                    <Button
+                        x:Name="btnAddFunc"
+                        Grid.Column="1"
+                        Text="+ Novo Funcionario"
+                        BackgroundColor="#417bfa"
+                        TextColor="White"
+                        CornerRadius="8"
+                        Padding="18,12"
+                        VerticalOptions="Center" 
+                        Clicked="OnAdicionarFuncionarioClicked"/>
+
+                </Grid>
+
+                <Border
+                    Grid.Row="2"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    Padding="20">
+
+                    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+
+                            <Label
+                                Text="Funcionários"
+                                FontSize="19"
+                                FontAttributes="Bold"
+                                TextColor="#0F172A" />
+
+                        </Grid>
+
+                        <CollectionView
+                            x:Name="cvFuncionario"
+                            Grid.Row="1"
+                            SelectionMode="None"
+                            EmptyView="Nenhum cliente cadastrado.">
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Border Style="{StaticResource CardCliente}">
+
+                                        <Grid RowDefinitions="Auto,Auto,Auto"
+                                              ColumnDefinitions="*"
+                                              RowSpacing="6">
+
+                                            <Label 
+                                                Grid.Row="0"
+                                                Text="{Binding Nome}"
+                                                Style="{StaticResource TextoCardPrincipal}"
+                                                FontSize="16"
+                                                FontAttributes="Bold"
+                                                TextColor="#0F172A" />
+
+                                            <Label
+                                                Grid.Row="1"
+                                                Text="{Binding FuncaoTexto}"
+                                                Style="{StaticResource TextoCardPrincipal}"
+                                                FontSize="14"
+                                                TextColor="#475569" />
+
+                                            <HorizontalStackLayout Grid.Row="2" Spacing="6" Margin="0,6,0,0">
+                                                <Label Text="{Binding Ativo}" IsVisible="False" />
+
+                                                <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
+                                                    <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarFuncionarioClicked" />
+                                                </Border>
+
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
+                                                    <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusFuncionarioClicked" />
+                                                </Border>
+
+                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
+                                                    <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusFuncionarioClicked" />
+                                                </Border>
+                                            </HorizontalStackLayout>
+
+                                        </Grid>
+
+                                    </Border>
+
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+
+                        </CollectionView>
+
+                    </Grid>
+
+                </Border>
+
+            </Grid>
+
+            <BoxView x:Name="FundoMenu" Color="#99000000" IsVisible="False">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFecharMenuTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
             <Grid x:Name="Menu" 
               Grid.Column="0"
               Background="White"
@@ -74,131 +228,6 @@
                 </ScrollView>
             </Grid>
 
-            <Grid
-            x:Name="Conteudo"
-            Grid.Column="1"
-            Padding="30"
-            RowDefinitions="Auto,Auto,*"
-            RowSpacing="24"
-            BackgroundColor="#16315e">
-
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-
-                    <VerticalStackLayout Spacing="4">
-
-                        <Label
-                        x:Name="lblFuncionario"
-                        Text="Elecon Assistência Técnica"
-                        FontSize="28"
-                        FontAttributes="Bold"
-                        TextColor="White" />
-
-                        <Image
-                        x:Name="LogoFuncionario"
-                        Source="logoelecon.png"
-                        Aspect="AspectFit"
-                        HeightRequest="80"
-                        HorizontalOptions="Start" />
-
-                        <Label
-                        Text="Funcionários cadastrados"
-                        FontSize="14"
-                        TextColor="#8f96a1" />
-
-                    </VerticalStackLayout>
-
-                    <Button
-                    x:Name="btnAddFunc"
-                    Grid.Column="1"
-                    Text="+ Novo Funcionario"
-                    BackgroundColor="#417bfa"
-                    TextColor="White"
-                    CornerRadius="8"
-                    Padding="18,12"
-                    VerticalOptions="Center" 
-                    Clicked="OnAdicionarFuncionarioClicked"/>
-
-                </Grid>
-
-                <Border
-                Grid.Row="2"
-                BackgroundColor="White"
-                Stroke="#E2E8F0"
-                StrokeThickness="1"
-                Padding="20">
-
-                    <Grid RowDefinitions="Auto,*" RowSpacing="16">
-
-                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-
-                            <Label
-                            Text="Funcionários"
-                            FontSize="19"
-                            FontAttributes="Bold"
-                            TextColor="#0F172A" />
-
-                        </Grid>
-
-                        <CollectionView
-                        x:Name="cvFuncionario"
-                        Grid.Row="1"
-                        SelectionMode="None"
-                        EmptyView="Nenhum cliente cadastrado.">
-
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate>
-
-                                    <Border Style="{StaticResource CardCliente}">
-
-                                        <Grid RowDefinitions="Auto,Auto,Auto"
-                                          ColumnDefinitions="*"
-                                          RowSpacing="6">
-
-                                            <Label 
-                                            Grid.Row="0"
-                                            Text="{Binding Nome}"
-                                            Style="{StaticResource TextoCardPrincipal}"
-                                            FontSize="16"
-                                            FontAttributes="Bold"
-                                            TextColor="#0F172A" />
-
-                                            <Label
-                                            Grid.Row="1"
-                                            Text="{Binding FuncaoTexto}"
-                                            Style="{StaticResource TextoCardPrincipal}"
-                                            FontSize="14"
-                                            TextColor="#475569" />
-
-                                            <HorizontalStackLayout Grid.Row="2" Spacing="6" Margin="0,6,0,0">
-                                                <Label Text="{Binding Ativo}" IsVisible="False" />
-
-                                                <Border WidthRequest="80" Style="{StaticResource BordaCampo}" Stroke="Black">
-                                                    <Button Text="Editar" Style="{StaticResource BotaoAzul}" Clicked="OnEditarFuncionarioClicked" />
-                                                </Border>
-
-                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Ativo}">
-                                                    <Button Text="Desativar" Style="{StaticResource BotaoVermelho}" Clicked="OnAlterarStatusFuncionarioClicked" />
-                                                </Border>
-
-                                                <Border WidthRequest="95" Style="{StaticResource BordaCampo}" Stroke="Black" IsVisible="{Binding Inativo}">
-                                                    <Button Text="Ativar" Style="{StaticResource BotaoImprimir}" Clicked="OnAlterarStatusFuncionarioClicked" />
-                                                </Border>
-                                            </HorizontalStackLayout>
-
-                                        </Grid>
-
-                                    </Border>
-
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-
-                        </CollectionView>
-
-                    </Grid>
-
-                </Border>
-
-            </Grid>
         </Grid>
         
         <Grid x:Name="GridModal" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" IsVisible="False">

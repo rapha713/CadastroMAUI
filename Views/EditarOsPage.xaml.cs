@@ -22,6 +22,7 @@ public partial class EditarOsPage : ContentPage
     private bool _preenchendo;
     private readonly RelatorioService _relatorioService;
     private bool _alterandoStatus;
+    private bool _confirmandoSaida;
 
     public EditarOsPage(Cliente cliente, Os ordemServico, RelatorioService? relatorioService = null, Peca? peca = null, BancoLocal bancoLocal = null)
 	{
@@ -86,6 +87,29 @@ public partial class EditarOsPage : ContentPage
         cvPecas.ItemsSource = _pecas;
     }
 
+    protected override bool OnBackButtonPressed()
+    {
+        if (!_confirmandoSaida)
+            _ = ConfirmarSaidaAsync();
+
+        return true;
+    }
+
+    private async Task ConfirmarSaidaAsync()
+    {
+        _confirmandoSaida = true;
+        try
+        {
+            bool ok = await DisplayAlertAsync("Sair", "Tem certeza que deseja sair? As alterações não salvas serão perdidas.", "Sim", "Não");
+            if (!ok) return;
+
+            await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
+        }
+        finally
+        {
+            _confirmandoSaida = false;
+        }
+    }
 
     #region Celular/PC
     protected override void OnSizeAllocated(double width, double height)

@@ -26,6 +26,23 @@ public partial class ConfiguracaoPage : ContentPage
         AplicarPermissoes();
     }
 
+    protected override bool OnBackButtonPressed()
+    {
+        if (_compacto == true && Menu.IsVisible)
+        {
+            FecharMenu();
+            return true;
+        }
+
+        _ = VoltarParaClientesAsync();
+        return true;
+    }
+
+    private async Task VoltarParaClientesAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(ClientesPage));
+    }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -78,18 +95,30 @@ public partial class ConfiguracaoPage : ContentPage
         {
             Raiz.ColumnDefinitions = CriarColunas(GridLength.Star);
             Raiz.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
-            Posicionar(Menu, new(0, 0, 1));
+
+            Posicionar(BarraTopo, new(0, 0, 1));
             Posicionar(Conteudo, new(1, 0, 1));
 
-            Menu.Padding = new Thickness(10);
+            Posicionar(Menu, new(0, 0, 1));
+            Grid.SetRowSpan(Menu, 2);
+            Menu.WidthRequest = 260;
+            Menu.HorizontalOptions = LayoutOptions.Start;
+            Menu.IsVisible = false;
+
+            Posicionar(FundoMenu, new(0, 0, 1));
+            Grid.SetRowSpan(FundoMenu, 2);
+            FundoMenu.IsVisible = false;
+
+            BarraTopo.IsVisible = true;
+
             Conteudo.Padding = new Thickness(15);
             Conteudo.RowSpacing = 16;
 
-            MenuItens.Orientation = StackOrientation.Horizontal;
-            MenuScroll.Orientation = ScrollOrientation.Horizontal;
+            MenuItens.Orientation = StackOrientation.Vertical;
+            MenuScroll.Orientation = ScrollOrientation.Vertical;
 
-            Logo.IsVisible = false;
-            TituloMenu.IsVisible = false;
+            Logo.IsVisible = true;
+            TituloMenu.IsVisible = true;
             lblConfiguracao.IsVisible = false;
             LogoConfig.IsVisible = true;
 
@@ -104,8 +133,17 @@ public partial class ConfiguracaoPage : ContentPage
         {
             Raiz.ColumnDefinitions = CriarColunas(new GridLength(240), GridLength.Star);
             Raiz.RowDefinitions = CriarLinhas(GridLength.Star);
+
+            BarraTopo.IsVisible = false;
+            FundoMenu.IsVisible = false;
+
             Posicionar(Menu, new(0, 0, 1));
-            Posicionar(Conteudo, new(0, 1, 2));
+            Grid.SetRowSpan(Menu, 1);
+            Menu.WidthRequest = -1;
+            Menu.HorizontalOptions = LayoutOptions.Fill;
+            Menu.IsVisible = true;
+
+            Posicionar(Conteudo, new(0, 1, 1));
 
             Menu.Padding = new Thickness(20);
             Conteudo.Padding = new Thickness(30);
@@ -148,6 +186,21 @@ public partial class ConfiguracaoPage : ContentPage
         foreach (var l in larguras)
             colunas.Add(new ColumnDefinition(l));
         return colunas;
+    }
+
+    private void OnAbrirMenuClicked(object sender, EventArgs e)
+    {
+        FundoMenu.IsVisible = true;
+        Menu.IsVisible = true;
+    }
+
+    private void OnFecharMenuTapped(object sender, TappedEventArgs e) => FecharMenu();
+
+    private void FecharMenu()
+    {
+        FundoMenu.IsVisible = false;
+        if (_compacto == true)
+            Menu.IsVisible = false;
     }
     #endregion
 

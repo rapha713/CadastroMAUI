@@ -15,6 +15,7 @@ public partial class TecnicoPage : ContentPage
     private Peca? _pecaNovaEditar;
     private Peca? _pecaParaExcluir;
     private Os? _ordemServicoNovaEditar;
+    private bool _confirmandoSaida;
 
     public TecnicoPage(Os os, Peca? peca = null, BancoLocal bancoLocal = null)
     {
@@ -51,6 +52,30 @@ public partial class TecnicoPage : ContentPage
         catch (Exception ex)
         {
             await DisplayAlertAsync("Erro", $"Não foi possível carregar os dados: {ex.Message}", "OK");
+        }
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (!_confirmandoSaida)
+            _ = ConfirmarSaidaAsync();
+
+        return true;
+    }
+
+    private async Task ConfirmarSaidaAsync()
+    {
+        _confirmandoSaida = true;
+        try
+        {
+            bool ok = await DisplayAlertAsync("Sair", "Tem certeza que deseja sair? As alterações não salvas serão perdidas.", "Sim", "Não");
+            if (!ok) return;
+
+            await Shell.Current.GoToAsync(nameof(OrdemServicoPage));
+        }
+        finally
+        {
+            _confirmandoSaida = false;
         }
     }
 

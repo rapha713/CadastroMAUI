@@ -18,6 +18,7 @@ public partial class OrdemServicoPage : ContentPage
     public record ItemLista(int Id, string Texto);
     private List<OsLista> _todasOs = new();
     private List<OsLista> _osFiltradas = new();
+    private bool _confirmandoSaida;
 
     public OrdemServicoPage(BancoLocal bancoLocal, ApiService apiService, RelatorioService relatorioService)
 	{
@@ -57,6 +58,45 @@ public partial class OrdemServicoPage : ContentPage
     private async void btnVoltarClicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(ClientesPage));
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if(Sessao.EhTecnico)
+        {
+            if (!_confirmandoSaida)
+                _ = ConfirmarSaidaAsync();
+
+            return true;
+        }
+        else
+        {
+            _ = VoltarParaClientesAsync();
+            return true;
+        }
+    }
+
+    private async Task VoltarParaClientesAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(ClientesPage));
+    }
+
+    private async Task ConfirmarSaidaAsync()
+    {
+        _confirmandoSaida = true;
+        try
+        {
+            bool ok = await DisplayAlertAsync("Sair", "Deseja sair e voltar para o login?", "Sim", "Não");
+            if (!ok) 
+                return;
+
+            Sessao.Encerrar();
+            await Shell.Current.GoToAsync(nameof(LoginPage));
+        }
+        finally
+        {
+            _confirmandoSaida = false;
+        }
     }
 
     protected override void OnSizeAllocated(double width, double height)

@@ -31,53 +31,24 @@
 
     <Grid x:Name="Raiz" ColumnDefinitions="240,*">
 
-        <!-- MENU -->
-        <Grid
-            x:Name="Menu"
-            Grid.Column="0"
-            BackgroundColor="White"
-            RowDefinitions="Auto,*,Auto"
-            Padding="20">
+        <Grid x:Name="BarraTopo"
+              Grid.Row="0" Grid.Column="0" 
+              IsVisible="False" BackgroundColor="#16315e"
+              ColumnDefinitions="Auto,*"
+              Padding="10,8">
 
-            <ScrollView x:Name="MenuScroll" Orientation="Vertical">
-                <StackLayout x:Name="MenuItens" Orientation="Vertical" Spacing="8">
+            <Button Text="☰"
+                FontSize="26"
+                TextColor="White"
+                BackgroundColor="Transparent"
+                WidthRequest="56"
+                Clicked="OnAbrirMenuClicked" />
 
-                    <Image
-                        x:Name="Logo"
-                        Source="logoelecon.png"
-                        Aspect="AspectFit"
-                        HeightRequest="80"
-                        HorizontalOptions="Center" />
-
-                    <Label
-                        x:Name="TituloMenu"
-                        Text="GERENCIAMENTO"
-                        TextColor="#5683cc"
-                        FontSize="11"
-                        Margin="0,20,0,8" />
-
-                    <Border Style="{StaticResource BordaMenu}">
-                        <Button Text="OS" Style="{StaticResource BotaoMenu}" Clicked="OnOrdemServicoClicked" />
-                    </Border>
-
-                    <Border x:Name="cBotaoConfiguracao" Style="{StaticResource BordaMenu}">
-                        <Button Text="Relatórios" Style="{StaticResource BotaoMenu}" />
-                    </Border>
-
-                    <Border Style="{StaticResource BordaMenu}">
-                        <Button Text="Configurações" Style="{StaticResource BotaoMenu}" Clicked="OnConfiguracaoClicked" />
-                    </Border>
-
-                    <Border x:Name="cBotaoFuncionarios" Style="{StaticResource BordaMenu}" >
-                        <Button Text="Funcionários" Style="{StaticResource BotaoMenu}" Clicked="OnFuncionarioClicked" />
-                    </Border>
-
-                    <Border Style="{StaticResource BordaMenu}">
-                        <Button Text="Sair" Style="{StaticResource BotaoMenu}" Clicked="OnSairClicked" />
-                    </Border>
-
-                </StackLayout>
-            </ScrollView>
+            <Image Grid.Column="1"
+               Source="logoelecon.png"
+               HeightRequest="40"
+               Aspect="AspectFit"
+               HorizontalOptions="Center" />
         </Grid>
 
         <Grid
@@ -287,6 +258,61 @@
 
             </Border>
 
+        </Grid>
+
+        <BoxView x:Name="FundoMenu" Color="#99000000" IsVisible="False">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFecharMenuTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- MENU -->
+        <Grid
+            x:Name="Menu"
+            Grid.Column="0"
+            BackgroundColor="White"
+            RowDefinitions="Auto,*,Auto"
+            Padding="20">
+
+            <ScrollView x:Name="MenuScroll" Orientation="Vertical">
+                <StackLayout x:Name="MenuItens" Orientation="Vertical" Spacing="8">
+
+                    <Image
+                        x:Name="Logo"
+                        Source="logoelecon.png"
+                        Aspect="AspectFit"
+                        HeightRequest="80"
+                        HorizontalOptions="Center" />
+
+                    <Label
+                        x:Name="TituloMenu"
+                        Text="GERENCIAMENTO"
+                        TextColor="#5683cc"
+                        FontSize="11"
+                        Margin="0,20,0,8" />
+
+                    <Border Style="{StaticResource BordaMenu}">
+                        <Button Text="OS" Style="{StaticResource BotaoMenu}" Clicked="OnOrdemServicoClicked" />
+                    </Border>
+
+                    <Border Style="{StaticResource BordaMenu}">
+                        <Button Text="Relatórios" Style="{StaticResource BotaoMenu}" />
+                    </Border>
+
+                    <Border Style="{StaticResource BordaMenu}">
+                        <Button Text="Configurações" Style="{StaticResource BotaoMenu}" Clicked="OnConfiguracaoClicked" />
+                    </Border>
+
+                    <Border x:Name="cBotaoFuncionarios" Style="{StaticResource BordaMenu}" >
+                        <Button Text="Funcionários" Style="{StaticResource BotaoMenu}" Clicked="OnFuncionarioClicked" />
+                    </Border>
+
+                    <Border Style="{StaticResource BordaMenu}">
+                        <Button Text="Sair" Style="{StaticResource BotaoMenu}" Clicked="OnSairClicked" />
+                    </Border>
+
+                </StackLayout>
+            </ScrollView>
         </Grid>
 
     </Grid>

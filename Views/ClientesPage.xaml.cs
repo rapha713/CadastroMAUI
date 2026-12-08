@@ -14,6 +14,7 @@ public partial class ClientesPage : ContentPage
     private List<OsLista> _todasOs = new();
     private readonly BancoLocal _bancoLocal;
     private readonly ApiService _apiService;
+    private bool _confirmandoSaida;
     //private readonly SincronizacaoService _sincronizacao;
 
     public record ItemLista(int Id, string Texto);
@@ -29,6 +30,7 @@ public partial class ClientesPage : ContentPage
         //_sincronizacao = sincronizacao;
     }
 
+    #region Dados
     private async void AplicarPermissoes()
     {
         cBotaoFuncionarios.IsVisible = Sessao.EhAdministrador;
@@ -45,6 +47,9 @@ public partial class ClientesPage : ContentPage
 
         await ListaDadosAsync(online: false);
         await ListaClienteAsync(online: false);
+
+        if (_compacto == true && Menu.IsVisible)
+            FecharMenu();
     }
 
     private async Task ListaDadosAsync(bool online)
@@ -84,12 +89,44 @@ public partial class ClientesPage : ContentPage
             await DisplayAlertAsync("Erro", $"Não foi possível carregar os clientes: {ex.Message}", "OK");
         }
     }
+    #endregion
+
+    #region Auxiliares
+    protected override bool OnBackButtonPressed()
+    {
+        if (_compacto == true && Menu.IsVisible)
+        {
+            FecharMenu();
+            return true;
+        }
+
+        if (!_confirmandoSaida)
+            _ = ConfirmarSaidaAsync();
+
+        return true;
+    }
+
+    private async Task ConfirmarSaidaAsync()
+    {
+        _confirmandoSaida = true;
+        try
+        {
+            bool ok = await DisplayAlertAsync("Sair", "Deseja voltar para o login?", "Sim", "Não");
+            if (!ok) return;
+
+            Sessao.Encerrar();
+            await Shell.Current.GoToAsync(nameof(LoginPage));
+        }
+        finally
+        {
+            _confirmandoSaida = false;
+        }
+    }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
     }
-
 
     protected override void OnSizeAllocated(double width, double height)
     {
@@ -111,45 +148,50 @@ public partial class ClientesPage : ContentPage
     {
         if (compacto)
         {
-            Raiz.ColumnDefinitions = new ColumnDefinitionCollection
-            {
-                new ColumnDefinition(GridLength.Star)
-            };
-            Raiz.RowDefinitions = new RowDefinitionCollection
-            {
-                new RowDefinition(GridLength.Auto),
-                new RowDefinition(GridLength.Star)
-            };
+            Raiz.ColumnDefinitions = CriarColunas(GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Star);
 
-            Grid.SetRow(Menu, 0); Grid.SetColumn(Menu, 0);
-            Grid.SetRow(Conteudo, 1); Grid.SetColumn(Conteudo, 0);
+            Posicionar(BarraTopo, new(0, 0, 1));
+            Posicionar(Conteudo, new(1, 0, 1));
 
-            Menu.Padding = new Thickness(10);
+            Posicionar(Menu, new(0, 0, 1));
+            Grid.SetRowSpan(Menu, 2);
+            Menu.WidthRequest = 260;
+            Menu.HorizontalOptions = LayoutOptions.Start;
+            Menu.IsVisible = false;
+
+            Posicionar(FundoMenu, new(0, 0, 1));
+            Grid.SetRowSpan(FundoMenu, 2);
+            FundoMenu.IsVisible = false;
+
+            BarraTopo.IsVisible = true;
+
             Conteudo.Padding = new Thickness(15);
             Conteudo.RowSpacing = 16;
 
-            MenuItens.Orientation = StackOrientation.Horizontal;
-            MenuScroll.Orientation = ScrollOrientation.Horizontal;
+            MenuItens.Orientation = StackOrientation.Vertical;
+            MenuScroll.Orientation = ScrollOrientation.Vertical;
 
-            Logo.IsVisible = false;
-            TituloMenu.IsVisible = false;
-            LogoCompacto.IsVisible = true;
+            Logo.IsVisible = true;
+            TituloMenu.IsVisible = true;
+            LogoCompacto.IsVisible = false;
             lblElecon.IsVisible = false;
         }
         else
         {
-            Raiz.ColumnDefinitions = new ColumnDefinitionCollection
-            {
-                new ColumnDefinition(new GridLength(240)),
-                new ColumnDefinition(GridLength.Star)
-            };
-            Raiz.RowDefinitions = new RowDefinitionCollection
-            {
-                new RowDefinition(GridLength.Star)
-            };
+            Raiz.ColumnDefinitions = CriarColunas(new GridLength(240), GridLength.Star);
+            Raiz.RowDefinitions = CriarLinhas(GridLength.Star);
 
-            Grid.SetRow(Menu, 0); Grid.SetColumn(Menu, 0);
-            Grid.SetRow(Conteudo, 0); Grid.SetColumn(Conteudo, 1);
+            BarraTopo.IsVisible = false;
+            FundoMenu.IsVisible = false;
+
+            Posicionar(Menu, new(0, 0, 1));
+            Grid.SetRowSpan(Menu, 1);
+            Menu.WidthRequest = -1;
+            Menu.HorizontalOptions = LayoutOptions.Fill;
+            Menu.IsVisible = true;
+
+            Posicionar(Conteudo, new(0, 1, 1));
 
             Menu.Padding = new Thickness(20);
             Conteudo.Padding = new Thickness(30);
@@ -161,9 +203,50 @@ public partial class ClientesPage : ContentPage
             Logo.IsVisible = true;
             TituloMenu.IsVisible = true;
             LogoCompacto.IsVisible = false;
-            lblElecon.IsVisible = true;
+            lblElecon.IsVisible = false;
         }
     }
+
+    private readonly record struct Posicao(int Linha, int Coluna, int Span);
+
+    private static void Posicionar(View view, Posicao p)
+    {
+        Grid.SetRow(view, p.Linha);
+        Grid.SetColumn(view, p.Coluna);
+        Grid.SetColumnSpan(view, p.Span);
+    }
+
+    private static RowDefinitionCollection CriarLinhas(params GridLength[] alturas)
+    {
+        var linhas = new RowDefinitionCollection();
+        foreach (var h in alturas)
+            linhas.Add(new RowDefinition(h));
+        return linhas;
+    }
+
+    private static ColumnDefinitionCollection CriarColunas(params GridLength[] larguras)
+    {
+        var colunas = new ColumnDefinitionCollection();
+        foreach (var l in larguras)
+            colunas.Add(new ColumnDefinition(l));
+        return colunas;
+    }
+
+    private void OnAbrirMenuClicked(object sender, EventArgs e)
+    {
+        FundoMenu.IsVisible = true;
+        Menu.IsVisible = true;
+    }
+
+    private void OnFecharMenuTapped(object sender, TappedEventArgs e) => FecharMenu();
+
+    private void FecharMenu()
+    {
+        FundoMenu.IsVisible = false;
+        if (_compacto == true)
+            Menu.IsVisible = false;
+    }
+    #endregion
 
     private async void OnNovoClienteClicked(object sender, EventArgs e)
     {

@@ -15,6 +15,7 @@ public partial class CadastroClientePage : ContentPage
     private Dictionary<DatePicker, Entry> _paresData = null!;
     private List<Cliente> _clientesModal = new();
     private Cliente? _clienteSelecionado;
+    private bool _confirmandoSaida;
 
     public CadastroClientePage(ApiService apiService, RelatorioService relatorioService)
 	{
@@ -43,6 +44,31 @@ public partial class CadastroClientePage : ContentPage
 
         //if (online)
         //    await ListaDadosAsync(online: true);
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if(!_confirmandoSaida)
+            _ = ConfirmarSaidaAsync();
+
+        return true;
+    }
+
+    private async Task ConfirmarSaidaAsync()
+    {
+        _confirmandoSaida = true;
+        try
+        {
+            bool ok = await DisplayAlertAsync("Sair", "Tem certeza que deseja sair? As alterações não salvas serão perdidas.", "Sim", "Não");
+            if (!ok) 
+                return;
+
+            await Shell.Current.GoToAsync(nameof(ClientesPage));
+        }
+        finally
+        {
+            _confirmandoSaida = false;
+        }
     }
 
     private async void AplicarPermissoes()

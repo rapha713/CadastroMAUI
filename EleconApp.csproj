@@ -83,6 +83,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiImage Remove="Resources\Images\logoelecon1.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Resources\Images\logoelecon1.png" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <None Include=".github\copilot-instructions.md" />
 	</ItemGroup>
 
