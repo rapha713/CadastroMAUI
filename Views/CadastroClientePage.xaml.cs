@@ -5,6 +5,7 @@ using CadastroClientes.Services;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 
 namespace CadastroClientes.Views;
 
@@ -749,5 +750,77 @@ public partial class CadastroClientePage : ContentPage
             }
         }
     }
+
+    private async void OnConfirmarFotoClicked(object? sender, EventArgs e)
+    {
+        if (_fotoEtiqueta is null || sender is not Button botao)
+            return;
+
+        botao.IsEnabled = false;
+        try
+        {
+            //await OcrPlugin.Default.InitAsync();
+            //var resultado = await OcrPlugin.Default.RecognizeTextAsync(_fotoEtiqueta, tryHard: true);
+
+            //if (!resultado.Success || string.IsNullOrWhiteSpace(resultado.AllText))
+            //{
+            //    await DisplayAlertAsync("Leitura", "Não consegui ler a etiqueta. Tire outra foto.", "OK");
+            //    return;
+            //}
+
+            //PreencherCampos(resultado.AllText, resultado.Lines.ToList());
+            GridModalImagem.IsVisible = false;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Leitura", $"Erro ao ler a etiqueta: {ex.Message}", "OK");
+        }
+        finally
+        {
+            botao.IsEnabled = true;
+        }
+    }
+
+    private void PreencherCampos(string texto, List<string> linhas)
+    {
+        var marca = pMarca.ItemsSource?.Cast<Marcas>().FirstOrDefault(m =>
+            !string.IsNullOrWhiteSpace(m.Nome) &&
+            Regex.IsMatch(texto, $@"(?<!\w){Regex.Escape(m.Nome.Trim())}(?!\w)", RegexOptions.IgnoreCase));
+
+        if (marca is not null)
+            pMarca.SelectedItem = marca;
+
+        var modelo = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N)\b");
+        if (modelo is not null)
+            eCodigo.Text = modelo;
+
+        var serie = BuscarValor(linhas, @"\b(S\s*/\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE|SN)\b");
+        if (serie is not null)
+            eSerie.Text = serie;
+    }
+
+    private static string? BuscarValor(List<string> linhas, string rotulo)
+    {
+        for (var i = 0; i < linhas.Count; i++)
+        {
+            var match = Regex.Match(linhas[i], rotulo, RegexOptions.IgnoreCase);
+            if (!match.Success)
+                continue;
+
+            // procura na mesma linha e, se não achar, na linha de baixo
+            var valor = PrimeiroCodigo(linhas[i][(match.Index + match.Length)..]);
+            if (valor is null && i + 1 < linhas.Count)
+                valor = PrimeiroCodigo(linhas[i + 1]);
+
+            if (valor is not null)
+                return valor;
+        }
+        return null;
+    }
+
+    private static string? PrimeiroCodigo(string trecho) =>
+        Regex.Matches(trecho, @"[A-Za-z0-9][A-Za-z0-9\-/\.]{3,}")
+             .Select(m => m.Value.TrimEnd('.', '-', '/'))
+             .FirstOrDefault(v => v.Any(char.IsDigit));
     #endregion
 }
