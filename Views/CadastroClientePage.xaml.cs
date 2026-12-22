@@ -2,6 +2,7 @@ using CadastroClientes.Data;
 using CadastroClientes.Helpers;
 using CadastroClientes.Models;
 using CadastroClientes.Services;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 
@@ -46,6 +47,7 @@ public partial class CadastroClientePage : ContentPage
         //    await ListaDadosAsync(online: true);
     }
 
+    #region Botões
     protected override bool OnBackButtonPressed()
     {
         if(!_confirmandoSaida)
@@ -158,7 +160,12 @@ public partial class CadastroClientePage : ContentPage
 
     private void OnCancelarGridModal(object sender, EventArgs e) => FecharGridModal();
 
-    private void FecharGridModal() => GridModal.IsVisible = false;
+    private void FecharGridModal()
+    {
+        GridModal.IsVisible = false;
+        GridModalImagem.IsVisible = false;
+        _fotoEtiqueta = null;
+    } 
 
     private void HabilitarCamposCliente(bool habilitado)
     {
@@ -389,7 +396,9 @@ public partial class CadastroClientePage : ContentPage
         eOutroAcess.Text = string.Empty;
         _clienteSelecionado = null;
     }
+    #endregion
 
+    #region Exibição
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
 
@@ -415,7 +424,7 @@ public partial class CadastroClientePage : ContentPage
     {
         if (compacto)
         {
-            GridCampos.RowDefinitions = CriarLinhas(16);
+            GridCampos.RowDefinitions = CriarLinhas(17);
             GridCampos.RowSpacing = 18;
             Formulario.Padding = new Thickness(15);
 
@@ -444,29 +453,37 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cCidade, new(6, 0, 7));
             Posicionar(cCep, new(6, 7, 5));
 
-            Posicionar(cAparelho, new(7, 0, 6));
-            Posicionar(cMarca, new(7, 6, 6));
+            cFoto.IsVisible = true;
+            Posicionar(cFoto, new(7, 0, 4));
+            bdPhoto.HorizontalOptions = LayoutOptions.Start;
+            bdPhoto.WidthRequest = 50;
+            bdPhoto.HeightRequest = 45;
+            icPhoto.WidthRequest = 30;
+            icPhoto.HeightRequest = 45;
 
-            Posicionar(cCodigo, new(8, 0, 6));
-            Posicionar(cSerie, new(8, 6, 6));
+            Posicionar(cAparelho, new(8, 0, 6));
+            Posicionar(cMarca, new(8, 6, 6));
 
-            Posicionar(cDefeito, new(9, 0, 12));
+            Posicionar(cCodigo, new(9, 0, 6));
+            Posicionar(cSerie, new(9, 6, 6));
 
-            Posicionar(cCondAparelho, new(10, 0, 12));
+            Posicionar(cDefeito, new(10, 0, 12));
 
-            Posicionar(cGarantia, new(11, 0, 4));
-            Posicionar(cRevenda, new(11, 4, 8));
+            Posicionar(cCondAparelho, new(11, 0, 12));
 
-            Posicionar(cNroNf, new(12, 0, 6));
-            Posicionar(cCompra, new(12, 6, 6));
+            Posicionar(cGarantia, new(12, 0, 4));
+            Posicionar(cRevenda, new(12, 4, 8));
 
-            Posicionar(cCabo, new(13, 0, 3));
-            Posicionar(cControle, new(13, 3, 3));
-            Posicionar(cBase, new(13, 6, 3));
-            Posicionar(cSuporte, new(13, 9, 3));
+            Posicionar(cNroNf, new(13, 0, 6));
+            Posicionar(cCompra, new(13, 6, 6));
 
-            Posicionar(cCaixaAc, new(14, 0, 4));
-            Posicionar(cOutroAcess, new(14, 4, 8));
+            Posicionar(cCabo, new(14, 0, 3));
+            Posicionar(cControle, new(14, 3, 3));
+            Posicionar(cBase, new(14, 6, 3));
+            Posicionar(cSuporte, new(14, 9, 3));
+
+            Posicionar(cCaixaAc, new(15, 0, 4));
+            Posicionar(cOutroAcess, new(15, 4, 8));
 
             lCabo.Text = "Cabo";
             lControle.Text = "CR";
@@ -475,7 +492,7 @@ public partial class CadastroClientePage : ContentPage
             lOutroAcess.Text = "Outros";
             eOutroAcess.Placeholder = "Outros";
 
-            Posicionar(cBotoes, new(15, 0, 12));
+            Posicionar(cBotoes, new(16, 0, 12));
             cBotoes.HorizontalOptions = LayoutOptions.Start;
 
             bEmissao.WidthRequest = 130;
@@ -533,6 +550,8 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cBotoes, new(8, 0, 12));
             cBotoes.HorizontalOptions = LayoutOptions.End;
 
+            cFoto.IsVisible = false;
+
             lCliExistente.Text = "Cliente existente";
             eEmissao.Margin = new Thickness(50, 0, 0, 0);
             lCabo.Text = "Cabo AC";
@@ -563,7 +582,9 @@ public partial class CadastroClientePage : ContentPage
             lblIconeCompra.VerticalOptions = LayoutOptions.Center;
         }
     }
+    #endregion
 
+    #region Metodos Auxiliares
     private void onGarantia_Changed(object sender, CheckedChangedEventArgs e)
     {
         bool garantia = e.Value;
@@ -636,4 +657,97 @@ public partial class CadastroClientePage : ContentPage
             linhas.Add(new RowDefinition(GridLength.Auto));
         return linhas;
     }
+    #endregion
+
+    #region Imagem
+    private byte[]? _fotoEtiqueta;
+
+    private async void OnCapturarFotoClicked(object? sender, EventArgs e)
+    {
+        var opcao = await DisplayActionSheetAsync("Foto da etiqueta", "Cancelar", null, "Tirar foto", "Escolher da galeria");
+
+        switch (opcao)
+        {
+            case "Tirar foto":
+                await CapturarFotoAsync();
+                break;
+            case "Escolher da galeria":
+                await EscolherFotoAsync();
+                break;
+        }
+    }
+
+    private async Task CapturarFotoAsync()
+    {
+        if (!MediaPicker.Default.IsCaptureSupported)
+        {
+            await DisplayAlertAsync("Câmera", "Este dispositivo não tem câmera disponível.", "OK");
+            return;
+        }
+
+        var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+        if (status != PermissionStatus.Granted)
+            status = await Permissions.RequestAsync<Permissions.Camera>();
+
+        if (status != PermissionStatus.Granted)
+        {
+            await DisplayAlertAsync("Câmera", "Permita o acesso à câmera para fotografar a etiqueta.", "OK");
+            return;
+        }
+
+        try
+        {
+            var foto = await MediaPicker.Default.CapturePhotoAsync();
+            if (foto is not null)
+                await CarregarFotoAsync(foto, apagarArquivoTemporario: true);
+        }
+        catch (Exception ex) when (ex is FeatureNotSupportedException or PermissionException)
+        {
+            await DisplayAlertAsync("Câmera", "Não foi possível acessar a câmera.", "OK");
+        }
+    }
+
+    private async Task EscolherFotoAsync()
+    {
+        try
+        {
+            var foto = await MediaPicker.Default.PickPhotoAsync();
+            if (foto is not null)
+                await CarregarFotoAsync(foto, apagarArquivoTemporario: false);
+        }
+        catch (Exception ex) when (ex is FeatureNotSupportedException or PermissionException)
+        {
+            await DisplayAlertAsync("Galeria", "Não foi possível acessar as fotos.", "OK");
+        }
+    }
+
+    private async Task CarregarFotoAsync(FileResult foto, bool apagarArquivoTemporario)
+    {
+        try
+        {
+            using var origem = await foto.OpenReadAsync();
+            using var memoria = new MemoryStream();
+            await origem.CopyToAsync(memoria);
+
+            _fotoEtiqueta = memoria.ToArray();
+
+            imgPreview.Source = ImageSource.FromStream(() => new MemoryStream(_fotoEtiqueta));
+            imgPreview.IsVisible = true;
+            GridModalImagem.IsVisible = true;
+        }
+        finally
+        {
+            if (apagarArquivoTemporario)
+            {
+                try 
+                { 
+                    File.Delete(foto.FullPath); 
+                } 
+                catch 
+                {
+                }
+            }
+        }
+    }
+    #endregion
 }

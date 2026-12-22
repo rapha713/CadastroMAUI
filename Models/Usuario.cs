@@ -14,6 +14,5 @@ namespace CadastroClientes.Models
         [Ignore] public bool Ativo => Status == 1;
         [Ignore] public bool Inativo => Status != 1;
         [Ignore] public string StatusTexto => Ativo ? "Ativo" : "Inativo";
-
     }
 }
