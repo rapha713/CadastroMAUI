@@ -2,11 +2,10 @@ using CadastroClientes.Data;
 using CadastroClientes.Helpers;
 using CadastroClientes.Models;
 using CadastroClientes.Services;
-using System.Diagnostics;
 using System.Globalization;
-using System.Net.Http;
 using System.Text.RegularExpressions;
 using Plugin.Maui.OCR;
+using SkiaSharp;
 
 namespace CadastroClientes.Views;
 
@@ -667,60 +666,35 @@ public partial class CadastroClientePage : ContentPage
     private async void OnCapturarFotoClicked(object? sender, EventArgs e)
     {
         var opcao = await DisplayActionSheetAsync("Foto da etiqueta", "Cancelar", null, "Tirar foto", "Escolher da galeria");
+        if (opcao is not ("Tirar foto" or "Escolher da galeria"))
+            return;
 
-        switch (opcao)
+        var camera = opcao == "Tirar foto";
+        try
         {
-            case "Tirar foto":
-                await CapturarFotoAsync();
-                break;
-            case "Escolher da galeria":
-                await EscolherFotoAsync();
-                break;
+            if (camera && !await PodeUsarCameraAsync())
+                return;
+
+            var foto = camera ? await MediaPicker.Default.CapturePhotoAsync() 
+                : (await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 })).FirstOrDefault();
+
+            if (foto is not null)
+                await CarregarFotoAsync(foto, apagarArquivoTemporario: camera);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Foto", $"Não foi possível carregar a foto: {ex.Message}", "OK");
         }
     }
 
-    private async Task CapturarFotoAsync()
+    private async Task<bool> PodeUsarCameraAsync()
     {
-        if (!MediaPicker.Default.IsCaptureSupported)
-        {
-            await DisplayAlertAsync("Câmera", "Este dispositivo não tem câmera disponível.", "OK");
-            return;
-        }
+        if (MediaPicker.Default.IsCaptureSupported &&
+            await Permissions.RequestAsync<Permissions.Camera>() == PermissionStatus.Granted)
+            return true;
 
-        var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
-        if (status != PermissionStatus.Granted)
-            status = await Permissions.RequestAsync<Permissions.Camera>();
-
-        if (status != PermissionStatus.Granted)
-        {
-            await DisplayAlertAsync("Câmera", "Permita o acesso à câmera para fotografar a etiqueta.", "OK");
-            return;
-        }
-
-        try
-        {
-            var foto = await MediaPicker.Default.CapturePhotoAsync();
-            if (foto is not null)
-                await CarregarFotoAsync(foto, apagarArquivoTemporario: true);
-        }
-        catch (Exception ex) when (ex is FeatureNotSupportedException or PermissionException)
-        {
-            await DisplayAlertAsync("Câmera", "Não foi possível acessar a câmera.", "OK");
-        }
-    }
-
-    private async Task EscolherFotoAsync()
-    {
-        try
-        {
-            var foto = await MediaPicker.Default.PickPhotoAsync();
-            if (foto is not null)
-                await CarregarFotoAsync(foto, apagarArquivoTemporario: false);
-        }
-        catch (Exception ex) when (ex is FeatureNotSupportedException or PermissionException)
-        {
-            await DisplayAlertAsync("Galeria", "Não foi possível acessar as fotos.", "OK");
-        }
+        await DisplayAlertAsync("Câmera", "Câmera indisponível ou sem permissão de acesso.", "OK");
+        return false;
     }
 
     private async Task CarregarFotoAsync(FileResult foto, bool apagarArquivoTemporario)
@@ -731,23 +705,17 @@ public partial class CadastroClientePage : ContentPage
             using var memoria = new MemoryStream();
             await origem.CopyToAsync(memoria);
 
-            _fotoEtiqueta = memoria.ToArray();
+            var imagem = await EndireitarAsync(memoria.ToArray());
+            _fotoEtiqueta = imagem;
 
-            imgPreview.Source = ImageSource.FromStream(() => new MemoryStream(_fotoEtiqueta));
-            imgPreview.IsVisible = true;
-            GridModalImagem.IsVisible = true;
+            imgPreview.Source = ImageSource.FromStream(() => new MemoryStream(imagem));
+            imgPreview.IsVisible = GridModalImagem.IsVisible = true;
         }
         finally
         {
             if (apagarArquivoTemporario)
             {
-                try 
-                { 
-                    File.Delete(foto.FullPath); 
-                } 
-                catch 
-                {
-                }
+                try { File.Delete(foto.FullPath); } catch { }
             }
         }
     }
@@ -784,35 +752,28 @@ public partial class CadastroClientePage : ContentPage
 
     private void PreencherCampos(string texto, List<string> linhas)
     {
-        var marcas = pMarca.ItemsSource?.OfType<ItemLista>().ToList() ?? new List<ItemLista>();
         var textoNormalizado = Normalizar(texto);
 
-        var marca = marcas
-            .Where(m => !string.IsNullOrWhiteSpace(m.Nome))
-            .FirstOrDefault(m =>
-            {
-                var nome = Normalizar(m.Nome).Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
-                return Regex.IsMatch(textoNormalizado, $@"(?<!\w){Regex.Escape(nome)}(?!\w)");
-            });
+        var marca = pMarca.ItemsSource?.OfType<ItemLista>().FirstOrDefault(m =>
+            !string.IsNullOrWhiteSpace(m.Nome) &&
+            ContemPalavra(textoNormalizado, Normalizar(m.Nome).Split(' ')[0]));
 
         if (marca is not null)
             pMarca.SelectedItem = marca;
 
-        var modelo = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N|)\b");
-        if (modelo is not null)
-            eCodigo.Text = modelo;
-
-        var serie = BuscarValor(linhas, @"\b(S\s*/\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE|SN|S[I/]N)\b");
-        if (serie is not null)
-            eSerie.Text = serie;
+        eCodigo.Text = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N)\b") ?? eCodigo.Text;
+        eSerie.Text = BuscarValor(linhas, @"\b(S\s*[/I]?\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE)\b") ?? eSerie.Text;
     }
+
+    private static bool ContemPalavra(string texto, string palavra) =>
+        Regex.IsMatch(texto, $@"(?<!\w){Regex.Escape(palavra)}(?!\w)");
 
     private static string Normalizar(string texto)
     {
         var decomposto = texto.ToUpperInvariant().Replace('Λ', 'A').Normalize(System.Text.NormalizationForm.FormD);
 
-        return new string(decomposto.Where(c => CharUnicodeInfo.GetUnicodeCategory(c) 
-                        != UnicodeCategory.NonSpacingMark).ToArray()).Trim();
+        return string.Concat(decomposto.Where(c =>
+            CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)).Trim();
     }
 
     private static string? BuscarValor(List<string> linhas, string rotulo)
@@ -823,10 +784,8 @@ public partial class CadastroClientePage : ContentPage
             if (!match.Success)
                 continue;
 
-            // procura na mesma linha e, se não achar, na linha de baixo
-            var valor = PrimeiroCodigo(linhas[i][(match.Index + match.Length)..]);
-            if (valor is null && i + 1 < linhas.Count)
-                valor = PrimeiroCodigo(linhas[i + 1]);
+            var valor = PrimeiroCodigo(linhas[i][(match.Index + match.Length)..])
+                        ?? PrimeiroCodigo(linhas.ElementAtOrDefault(i + 1) ?? "");
 
             if (valor is not null)
                 return valor;
@@ -838,5 +797,66 @@ public partial class CadastroClientePage : ContentPage
         Regex.Matches(trecho, @"[A-Za-z0-9][A-Za-z0-9\-/\.]{3,}")
              .Select(m => m.Value.TrimEnd('.', '-', '/'))
              .FirstOrDefault(v => v.Any(char.IsDigit));
+
+    private static async Task<byte[]> EndireitarAsync(byte[] original)
+    {
+        using var bitmap = Decodificar(original);
+        var melhorImagem = original;
+        var melhorNota = -1;
+
+        foreach (var angulo in new[] { 0, 90, 180, 270 })
+        {
+            using var girado = Girar(bitmap, angulo);
+            using var dados = girado.Encode(SKEncodedImageFormat.Jpeg, 90);
+            var bytes = dados.ToArray();
+
+            var resultado = await OcrPlugin.Default.RecognizeTextAsync(bytes, tryHard: true);
+            var nota = resultado.Success ? Pontuar(resultado.AllText) : 0;
+
+            if (nota > melhorNota)
+                (melhorNota, melhorImagem) = (nota, bytes);
+        }
+
+        return melhorImagem;
+    }
+
+    private static int Pontuar(string texto)
+    {
+        var t = Normalizar(texto);
+        string[] chaves = { "MODELO", "SERIE", "S/N", "PRODUZIDO", "MANAUS", "INDUSTRIA",
+                        "BRASIL", "CNPJ" };
+
+        return chaves.Count(c => ContemPalavra(t, c)) * 10 + Regex.Matches(t, @"\b[A-Z]{4,}\b").Count;
+    }
+
+    private static SKBitmap Decodificar(byte[] bytes)
+    {
+        using var dados = SKData.CreateCopy(bytes);
+        using var codec = SKCodec.Create(dados);
+        using var bitmap = SKBitmap.Decode(codec);
+
+        return Girar(bitmap, codec.EncodedOrigin switch
+        {
+            SKEncodedOrigin.RightTop => 90,
+            SKEncodedOrigin.BottomRight => 180,
+            SKEncodedOrigin.LeftBottom => 270,
+            _ => 0
+        });
+    }
+
+    private static SKBitmap Girar(SKBitmap origem, int angulo)
+    {
+        var deitado = angulo is 90 or 270;
+        var destino = new SKBitmap(deitado ? origem.Height : origem.Width,
+                                   deitado ? origem.Width : origem.Height);
+
+        using var canvas = new SKCanvas(destino);
+        canvas.Translate(destino.Width / 2f, destino.Height / 2f);
+        canvas.RotateDegrees(angulo);
+        canvas.Translate(-origem.Width / 2f, -origem.Height / 2f);
+        canvas.DrawBitmap(origem, 0, 0, SKSamplingOptions.Default);
+
+        return destino;
+    }
     #endregion
 }
