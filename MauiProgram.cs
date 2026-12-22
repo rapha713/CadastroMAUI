@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Handlers;
 using CadastroClientes.Helpers;
 using CadastroClientes.Services;
+using Plugin.Maui.OCR;
 
 namespace CadastroClientes
 {
@@ -13,7 +14,7 @@ namespace CadastroClientes
         {
             var builder = MauiApp.CreateBuilder();
             builder
-                .UseMauiApp<App>()
+                .UseMauiApp<App>().UseOcr()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

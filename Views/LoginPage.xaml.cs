@@ -169,7 +169,7 @@ Application.Current?.Quit();
             Preferences.Remove("ultimo_login");
         }
 
-        var usuario = await _bancoLocal.ObterUsuarioPorLoginAsync(login);
+        var usuario = await _bancoLocal.ObterUsuarioPorLoginAsync(login.ToLower());
         if (usuario is null || usuario.Status != 1 || !BCrypt.Net.BCrypt.Verify(SenhaEntry.Text, usuario.Senha))
         {
             await DisplayAlertAsync("Atenção", "Login ou senha inválidos.", "OK");

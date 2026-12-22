@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using Plugin.Maui.OCR;
 
 namespace CadastroClientes.Views;
 
@@ -759,16 +760,16 @@ public partial class CadastroClientePage : ContentPage
         botao.IsEnabled = false;
         try
         {
-            //await OcrPlugin.Default.InitAsync();
-            //var resultado = await OcrPlugin.Default.RecognizeTextAsync(_fotoEtiqueta, tryHard: true);
+            await OcrPlugin.Default.InitAsync();
+            var resultado = await OcrPlugin.Default.RecognizeTextAsync(_fotoEtiqueta, tryHard: true);
 
-            //if (!resultado.Success || string.IsNullOrWhiteSpace(resultado.AllText))
-            //{
-            //    await DisplayAlertAsync("Leitura", "Não consegui ler a etiqueta. Tire outra foto.", "OK");
-            //    return;
-            //}
+            if (!resultado.Success || string.IsNullOrWhiteSpace(resultado.AllText))
+            {
+                await DisplayAlertAsync("Leitura", "Não consegui ler a etiqueta. Tire outra foto.", "OK");
+                return;
+            }
 
-            //PreencherCampos(resultado.AllText, resultado.Lines.ToList());
+            PreencherCampos(resultado.AllText, resultado.Lines.ToList());
             GridModalImagem.IsVisible = false;
         }
         catch (Exception ex)
@@ -783,20 +784,35 @@ public partial class CadastroClientePage : ContentPage
 
     private void PreencherCampos(string texto, List<string> linhas)
     {
-        var marca = pMarca.ItemsSource?.Cast<Marcas>().FirstOrDefault(m =>
-            !string.IsNullOrWhiteSpace(m.Nome) &&
-            Regex.IsMatch(texto, $@"(?<!\w){Regex.Escape(m.Nome.Trim())}(?!\w)", RegexOptions.IgnoreCase));
+        var marcas = pMarca.ItemsSource?.OfType<ItemLista>().ToList() ?? new List<ItemLista>();
+        var textoNormalizado = Normalizar(texto);
+
+        var marca = marcas
+            .Where(m => !string.IsNullOrWhiteSpace(m.Nome))
+            .FirstOrDefault(m =>
+            {
+                var nome = Normalizar(m.Nome).Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+                return Regex.IsMatch(textoNormalizado, $@"(?<!\w){Regex.Escape(nome)}(?!\w)");
+            });
 
         if (marca is not null)
             pMarca.SelectedItem = marca;
 
-        var modelo = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N)\b");
+        var modelo = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N|)\b");
         if (modelo is not null)
             eCodigo.Text = modelo;
 
-        var serie = BuscarValor(linhas, @"\b(S\s*/\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE|SN)\b");
+        var serie = BuscarValor(linhas, @"\b(S\s*/\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE|SN|S[I/]N)\b");
         if (serie is not null)
             eSerie.Text = serie;
+    }
+
+    private static string Normalizar(string texto)
+    {
+        var decomposto = texto.ToUpperInvariant().Replace('Λ', 'A').Normalize(System.Text.NormalizationForm.FormD);
+
+        return new string(decomposto.Where(c => CharUnicodeInfo.GetUnicodeCategory(c) 
+                        != UnicodeCategory.NonSpacingMark).ToArray()).Trim();
     }
 
     private static string? BuscarValor(List<string> linhas, string rotulo)

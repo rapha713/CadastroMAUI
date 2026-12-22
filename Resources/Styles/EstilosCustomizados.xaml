@@ -107,7 +107,7 @@
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="#fff" />
+                            <Setter Property="BackgroundColor" Value="#f5f5f5" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="PointerOver">
