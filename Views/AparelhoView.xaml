@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:CadastroClientes.Behaviors"
+             x:Class="CadastroClientes.Views.AparelhoView">
+
+    <Grid x:Name="GridAparelho" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*" ColumnSpacing="10">
+
+        <VerticalStackLayout x:Name="cFoto" Grid.Row="0" Spacing="5">
+            <Label Text="Capturar" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" x:Name="bdPhoto" BackgroundColor="White">
+                <ImageButton x:Name="icPhoto" Source="iccamera.png" Clicked="OnFotoClicked" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cAparelho" Grid.Row="1" Spacing="5">
+            <Label Text="Aparelho" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Picker x:Name="pAparelho" Style="{StaticResource PickerCampo}" ItemDisplayBinding="{Binding Nome}" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cMarca" Grid.Row="1" Spacing="5">
+            <Label Text="Marca" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Picker x:Name="pMarca" Style="{StaticResource PickerCampo}" ItemDisplayBinding="{Binding Nome}" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cCodigo" Grid.Row="2" Spacing="5">
+            <Label Text="Código" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eCodigo" Style="{StaticResource EntryCampo}" Placeholder="Código" ReturnType="Next" Completed="OnCodigoCompleted" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cSerie" Grid.Row="2" Spacing="5">
+            <Label Text="Nro Série" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eSerie" Style="{StaticResource EntryCampo}" Placeholder="Nro Série" ReturnType="Next" Completed="OnSerieCompleted" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cDefeito" Grid.Row="3" Spacing="5">
+            <Label Text="Defeito" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eDefeito" Style="{StaticResource EntryCampo}" Placeholder="Defeito" ReturnType="Next" Completed="OnDefeitoCompleted" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cCondAparelho" Grid.Row="4" Spacing="5">
+            <Label Text="Condição do Aparelho" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eCondAparelho" Style="{StaticResource EntryCampo}" Placeholder="Condição do Aparelho" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cGarantia" Grid.Row="5" Spacing="5">
+            <Label Text="Garantia" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbGarantia" Color="YellowGreen" CheckedChanged="OnGarantiaChanged" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cRevenda" Grid.Row="5" Spacing="5">
+            <Label Text="Revenda" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eRevenda" Style="{StaticResource EntryCampo}" Placeholder="Revenda" IsEnabled="False" BackgroundColor="LightGray" ReturnType="Next" Completed="OnRevendaCompleted" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cNroNf" Grid.Row="6" Spacing="5">
+            <Label Text="Número NF" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eNroNf" Style="{StaticResource EntryCampo}" Placeholder="Número NF" IsEnabled="False" BackgroundColor="LightGray" ReturnType="Next" Completed="OnNroNfCompleted" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cCompra" Grid.Row="6" Spacing="5">
+            <Label Text="Data Compra" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" x:Name="bCompra" BackgroundColor="LightGray">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <Entry x:Name="eCompra" Style="{StaticResource EntryCampo}" Keyboard="Numeric" Placeholder="dd/mm/aaaa"
+                           IsEnabled="False" TextChanged="OnDataTextChanged">
+                        <Entry.Behaviors>
+                            <behaviors:MascaraBehavior Tipo="Data" />
+                        </Entry.Behaviors>
+                    </Entry>
+                    <Grid x:Name="grIconeCompra" Grid.Column="1" IsClippedToBounds="True">
+                        <Label x:Name="lblIconeCompra" Text="📅" FontSize="15" Opacity="0.4" VerticalOptions="Center" />
+                        <DatePicker x:Name="pCompra" Opacity="0" IsEnabled="False" DateSelected="OnDataSelecionada" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cCabo" Grid.Row="7" Spacing="5">
+            <Label x:Name="lCabo" Text="Cabo AC" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbCabo" Color="YellowGreen" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cControle" Grid.Row="7" Spacing="5">
+            <Label x:Name="lControle" Text="Controle" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbControle" Color="YellowGreen" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cBase" Grid.Row="7" Spacing="5">
+            <Label Text="Base" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbBase" Color="YellowGreen" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cSuporte" Grid.Row="7" Spacing="5">
+            <Label x:Name="lSuporte" Text="Suporte" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbSuporte" Color="YellowGreen" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cCaixaAc" Grid.Row="8" Spacing="5">
+            <Label x:Name="lCaixa" Text="Caixa Acus" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
+                <CheckBox x:Name="cbCaixaAc" Color="YellowGreen" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout x:Name="cOutroAcess" Grid.Row="8" Spacing="5">
+            <Label x:Name="lOutroAcess" Text="Outros Acessórios" Style="{StaticResource LabelCampo}" />
+            <Border Style="{StaticResource BordaCampo}">
+                <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outros Acessórios" />
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

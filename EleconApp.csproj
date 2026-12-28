@@ -108,12 +108,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\AparelhoView.xaml.cs">
+	    <DependentUpon>AparelhoView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Views\OrdemServicoPage.xaml.cs">
 	    <DependentUpon>OrdemServicoPage.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="Views\AparelhoView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\CadastroClientePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

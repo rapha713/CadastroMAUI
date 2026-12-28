@@ -3,7 +3,7 @@ using SQLite;
 
 namespace CadastroClientes.Models;
 
-public class Aparelhos
+public class Aparelhos : IComStatus
 {
     [PrimaryKey]
     public int Id { get; set; }

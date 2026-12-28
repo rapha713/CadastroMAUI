@@ -447,20 +447,23 @@ public partial class CadastroClientePage : ContentPage
 
             //eEmissao.Margin = new Thickness(10, 0, 0, 0);
 
-            Posicionar(cEndereco, new(4, 0, 12));
-
-            Posicionar(cBairro, new(5, 0, 12));
-
-            Posicionar(cCidade, new(6, 0, 7));
-            Posicionar(cCep, new(6, 7, 5));
+            Posicionar(cCep, new(4, 0, 5));
+            Posicionar(cCidade, new(4, 5, 7));
+            Posicionar(cEndereco, new(5, 0, 12));
+            Posicionar(cBairro, new(6, 0, 12));
 
             cFoto.IsVisible = true;
-            Posicionar(cFoto, new(7, 0, 4));
+            Posicionar(cFoto, new(7, 0, 3));
             bdPhoto.HorizontalOptions = LayoutOptions.Start;
             bdPhoto.WidthRequest = 50;
             bdPhoto.HeightRequest = 45;
             icPhoto.WidthRequest = 30;
             icPhoto.HeightRequest = 45;
+
+            lblAddAp.Text = "+ Aparelho";
+            Posicionar(cAddAp, new(7, 3, 4));
+            lblRemAp.Text = "- Aparelho";
+            Posicionar(cRemAp, new(7, 7, 4));
 
             Posicionar(cAparelho, new(8, 0, 6));
             Posicionar(cMarca, new(8, 6, 6));
@@ -514,7 +517,7 @@ public partial class CadastroClientePage : ContentPage
         }
         else
         {
-            GridCampos.RowDefinitions = CriarLinhas(9);
+            GridCampos.RowDefinitions = CriarLinhas(10);
             GridCampos.RowSpacing = 35;
             Formulario.Padding = new Thickness(50);
 
@@ -525,30 +528,40 @@ public partial class CadastroClientePage : ContentPage
             Posicionar(cExterno, new(0, 2, 2));
             Posicionar(cClienteExistente, new(0, 4, 4));
             Posicionar(cNovoCliente, new(0, 8, 4));
+
             Posicionar(cNome, new(1, 0, 6));
             Posicionar(cTelefone, new(1, 6, 3));
             Posicionar(cEmissao, new(1, 9, 3));
-            Posicionar(cEndereco, new(2, 0, 8));
-            Posicionar(cBairro, new(2, 8, 4));
-            Posicionar(cCidade, new(3, 0, 2));
-            Posicionar(cCep, new(3, 2, 1));
-            Posicionar(cAparelho, new(3, 3, 2));
-            Posicionar(cMarca, new(3, 5, 2));
-            Posicionar(cCodigo, new(3, 7, 2));
-            Posicionar(cSerie, new(3, 9, 4));
-            Posicionar(cDefeito, new(4, 0, 12));
-            Posicionar(cCondAparelho, new(5, 0, 12));
-            Posicionar(cGarantia, new(6, 0, 2));
-            Posicionar(cRevenda, new(6, 2, 3));
-            Posicionar(cNroNf, new(6, 5, 4));
-            Posicionar(cCompra, new(6, 9, 3));
-            Posicionar(cCabo, new(7, 0, 1));
-            Posicionar(cControle, new(7, 1, 1));
-            Posicionar(cBase, new(7, 2, 1));
-            Posicionar(cSuporte, new(7, 3, 1));
-            Posicionar(cCaixaAc, new(7, 4, 2));
-            Posicionar(cOutroAcess, new(7, 5, 5));
-            Posicionar(cBotoes, new(8, 0, 12));
+            
+            Posicionar(cCep, new(2, 0, 1));
+            Posicionar(cEndereco, new(2, 1, 6));
+            Posicionar(cBairro, new(2, 7, 3));
+            Posicionar(cCidade, new(2, 10, 2));
+
+            Posicionar(cAddAp, new(3, 0, 6));
+            Posicionar(cRemAp, new(3, 6, 12));
+
+            Posicionar(cAparelho, new(4, 0, 2));
+            Posicionar(cMarca, new(4, 2, 2));
+            Posicionar(cCodigo, new(4, 4, 4));
+            Posicionar(cSerie, new(4, 8, 4));
+
+            Posicionar(cDefeito, new(5, 0, 12));
+            Posicionar(cCondAparelho, new(6, 0, 12));
+
+            Posicionar(cGarantia, new(7, 0, 2));
+            Posicionar(cRevenda, new(7, 2, 3));
+            Posicionar(cNroNf, new(7, 5, 4));
+            Posicionar(cCompra, new(7, 9, 3));
+            Posicionar(cCabo, new(8, 0, 1));
+
+            Posicionar(cControle, new(8, 1, 1));
+            Posicionar(cBase, new(8, 2, 1));
+            Posicionar(cSuporte, new(8, 3, 1));
+            Posicionar(cCaixaAc, new(8, 4, 2));
+            Posicionar(cOutroAcess, new(8, 5, 5));
+
+            Posicionar(cBotoes, new(9, 0, 12));
             cBotoes.HorizontalOptions = LayoutOptions.End;
 
             cFoto.IsVisible = false;
@@ -704,8 +717,18 @@ public partial class CadastroClientePage : ContentPage
             using var origem = await foto.OpenReadAsync();
             using var memoria = new MemoryStream();
             await origem.CopyToAsync(memoria);
+            var termos = await _bancoLocal.ObterTermosAsync();
 
-            var imagem = await EndireitarAsync(memoria.ToArray());
+            var chaves = termos.Where(t => t.Tipo == TipoTermo.Chave)
+                   .Select(t => t.Texto)
+                   .Concat(pMarca.ItemsSource?.OfType<ItemLista>().Select(m => m.Nome)
+                           ?? Enumerable.Empty<string>())
+                   .Where(t => !string.IsNullOrWhiteSpace(t))
+                   .Select(Normalizar)
+                   .Distinct()
+                   .ToList();
+
+            var imagem = await EndireitarAsync(memoria.ToArray(), chaves);
             _fotoEtiqueta = imagem;
 
             imgPreview.Source = ImageSource.FromStream(() => new MemoryStream(imagem));
@@ -737,7 +760,9 @@ public partial class CadastroClientePage : ContentPage
                 return;
             }
 
-            PreencherCampos(resultado.AllText, resultado.Lines.ToList());
+            var termos = await _bancoLocal.ObterTermosAsync();
+
+            PreencherCampos(resultado.AllText, resultado.Lines.ToList(), termos);
             GridModalImagem.IsVisible = false;
         }
         catch (Exception ex)
@@ -750,7 +775,7 @@ public partial class CadastroClientePage : ContentPage
         }
     }
 
-    private void PreencherCampos(string texto, List<string> linhas)
+    private void PreencherCampos(string texto, List<string> linhas, IEnumerable<TermoEtiqueta> termos)
     {
         var textoNormalizado = Normalizar(texto);
 
@@ -761,8 +786,8 @@ public partial class CadastroClientePage : ContentPage
         if (marca is not null)
             pMarca.SelectedItem = marca;
 
-        eCodigo.Text = BuscarValor(linhas, @"\b(MODELO?|MOD|C[OÓ]DIGO|CODE|M/N)\b") ?? eCodigo.Text;
-        eSerie.Text = BuscarValor(linhas, @"\b(S\s*[/I]?\s*N|N\s*/\s*S|SERIAL|S[EÉ]RIE)\b") ?? eSerie.Text;
+        eCodigo.Text = BuscarPorTermos(linhas, termos, TipoTermo.Codigo) ?? eCodigo.Text;
+        eSerie.Text = BuscarPorTermos(linhas, termos, TipoTermo.Serie) ?? eSerie.Text;
     }
 
     private static bool ContemPalavra(string texto, string palavra) =>
@@ -775,6 +800,19 @@ public partial class CadastroClientePage : ContentPage
         return string.Concat(decomposto.Where(c =>
             CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)).Trim();
     }
+
+    private static string? BuscarPorTermos(List<string> linhas, IEnumerable<TermoEtiqueta> termos, TipoTermo tipo)
+    {
+        var opcoes = termos.Where(t => t.Tipo == tipo && !string.IsNullOrWhiteSpace(t.Texto))
+            .Select(t => Regex.Escape(Normalizar(t.Texto))).OrderByDescending(t => t.Length).ToList();
+
+        if (opcoes.Count == 0)
+            return null;
+
+        var rotulo = $@"(?<!\w)({string.Join("|", opcoes)})(?!\w)";
+        return BuscarValor(linhas.Select(Normalizar).ToList(), rotulo);
+    }
+
 
     private static string? BuscarValor(List<string> linhas, string rotulo)
     {
@@ -798,7 +836,7 @@ public partial class CadastroClientePage : ContentPage
              .Select(m => m.Value.TrimEnd('.', '-', '/'))
              .FirstOrDefault(v => v.Any(char.IsDigit));
 
-    private static async Task<byte[]> EndireitarAsync(byte[] original)
+    private static async Task<byte[]> EndireitarAsync(byte[] original, List<string> chaves)
     {
         using var bitmap = Decodificar(original);
         var melhorImagem = original;
@@ -811,7 +849,7 @@ public partial class CadastroClientePage : ContentPage
             var bytes = dados.ToArray();
 
             var resultado = await OcrPlugin.Default.RecognizeTextAsync(bytes, tryHard: true);
-            var nota = resultado.Success ? Pontuar(resultado.AllText) : 0;
+            var nota = resultado.Success ? Pontuar(resultado.AllText, chaves) : 0;
 
             if (nota > melhorNota)
                 (melhorNota, melhorImagem) = (nota, bytes);
@@ -820,11 +858,9 @@ public partial class CadastroClientePage : ContentPage
         return melhorImagem;
     }
 
-    private static int Pontuar(string texto)
+    private static int Pontuar(string texto, List<string> chaves)
     {
         var t = Normalizar(texto);
-        string[] chaves = { "MODELO", "SERIE", "S/N", "PRODUZIDO", "MANAUS", "INDUSTRIA",
-                        "BRASIL", "CNPJ" };
 
         return chaves.Count(c => ContemPalavra(t, c)) * 10 + Regex.Matches(t, @"\b[A-Z]{4,}\b").Count;
     }

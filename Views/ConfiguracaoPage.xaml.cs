@@ -9,13 +9,6 @@ namespace CadastroClientes.Views;
 public partial class ConfiguracaoPage : ContentPage
 {
     private readonly BancoLocal _bancoLocal;
-
-    private Localidades? _localidadesNovaEditar;
-    private Localidades? _localidadesParaExcluir;
-
-    private Aparelhos? _aparelhosNovaEditar;
-    private Marcas? _marcasNovaEditar;
-
     private const double LarguraMinimaDesktop = 700;
     private bool? _compacto;
 
@@ -88,7 +81,7 @@ public partial class ConfiguracaoPage : ContentPage
         AplicarLayout(compacto);
     }
 
-    #region PC/Android
+    #region Exibição
     private void AplicarLayout(bool compacto)
     {
         if (compacto)
@@ -122,12 +115,23 @@ public partial class ConfiguracaoPage : ContentPage
             lblConfiguracao.IsVisible = false;
             LogoConfig.IsVisible = true;
 
-            btnAddCidade.Text = "+ Cidade";
+            GridBotao.Padding = new Thickness(15);
+            GridBotao.ColumnDefinitions = CriarColunas(GridLength.Star);
+            GridBotao.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto);
+
+            Posicionar(gCidade, new(0, 0, 1));
+            Posicionar(gAparelho, new(1, 0, 1));
+            Posicionar(gMarca, new(2, 0, 1));
+            Posicionar(gOpcao, new(3, 0, 1));
+
+            btnAddCidade.Text = "Cidade";
             btnAddCidade.WidthRequest = 110;
-            btnAddAparelho.Text = "+ Aparelho";
+            btnAddAparelho.Text = "Aparelho";
             btnAddAparelho.WidthRequest = 110;
-            btnAddMarca.Text = "+ Marca";
+            btnAddMarca.Text = "Marca";
             btnAddMarca.WidthRequest = 110;
+            btnAddOpcao.Text = "Opção";
+            btnAddOpcao.WidthRequest = 110;
         }
         else
         {
@@ -157,9 +161,19 @@ public partial class ConfiguracaoPage : ContentPage
             lblConfiguracao.IsVisible = true;
             LogoConfig.IsVisible = false;
 
-            btnAddCidade.Text = "Adicionar Cidade";
-            btnAddAparelho.Text = "Adicionar Aparelho";
-            btnAddMarca.Text = "Adicionar Marca";
+            GridBotao.Padding = new Thickness(15);
+            GridBotao.ColumnDefinitions = CriarColunas(GridLength.Star, GridLength.Star);
+            GridBotao.RowDefinitions = CriarLinhas(GridLength.Auto, GridLength.Auto);
+
+            Posicionar(gCidade, new(0, 0, 0));
+            Posicionar(gAparelho, new(0, 1, 0));
+            Posicionar(gMarca, new(1, 0, 0));
+            Posicionar(gOpcao, new(1, 1, 0));
+
+            btnAddCidade.Text = "Cidade";
+            btnAddAparelho.Text = "Aparelho";
+            btnAddMarca.Text = "Marca";
+            btnAddOpcao.Text = "Opção";
         }
     }
 
@@ -212,22 +226,10 @@ public partial class ConfiguracaoPage : ContentPage
             var cidades = (await _bancoLocal.ObterLocalidadesAsync())
                 .OrderByDescending(c => c.Id).ToList();
 
-            cvLocalidades.ItemsSource = cidades;
-            TotalCidadesSpan.Text = cidades.Count.ToString();
-            //AtualizarResumoSincronizacao(online, cidades.Count(c => !c.Sincronizado));
-
             var aparelhos = (await _bancoLocal.ObterAparelhosAsync())
                 .OrderByDescending(a => a.Id).ToList();
 
-            cvAparelhos.ItemsSource = aparelhos;
-            TotalAparelhosSpan.Text = aparelhos.Count.ToString();
-            //AtualizarResumoSincronizacao(online, aparelhos.Count(a => !a.Sincronizado));
-
             var marcas = (await _bancoLocal.ObterMarcasAsync()).OrderBy(a => a.Nome).ToList();
-
-            cvMarcas.ItemsSource = marcas;
-            TotalMarcasSpan.Text = marcas.Count.ToString();
-            //AtualizarResumoSincronizacao(online, aparelhos.Count(a => !a.Sincronizado));
         }
         catch (Exception ex)
         {
@@ -261,28 +263,156 @@ public partial class ConfiguracaoPage : ContentPage
     }
     #endregion
 
-    #region Localidades
-    private void OnAdicionarCidadeClicked(object sender, EventArgs e) => AbrirCidadeModal();
-    private void OnEditarCidadeClicked(object sender, EventArgs e)
+    #region Modal
+    public enum TipoCadastro { Cidade, Aparelho, Marca, Opcao }
+
+    public class ItemLista
     {
-        if (((Button)sender).BindingContext is Localidades localidade)
-            AbrirCidadeModal(localidade);
+        public int Id { get; set; }
+        public string Titulo { get; set; } = string.Empty;
+        public string? Detalhe { get; set; }
+        public bool Ativo { get; set; } = true;
+        public bool PodeDesativar { get; set; } = true;
+        public object? Origem { get; set; }
+
+        public string TextoAtivacao => Ativo ? "Desativar" : "Ativar";
+        public double Opacidade => Ativo ? 1 : 0.5;
+
+        public Color CorFundo { get; set; } = Colors.White;
     }
-    private void AbrirCidadeModal(Localidades? localidades = null)
+
+    private TipoCadastro _tipoAtual;
+    private List<ItemLista> _itensModal = [];
+    private ItemLista? _itemEdicao;
+
+    private async void OnAdicionarCidadeClicked(object? s, EventArgs e) => await AbrirModalAsync(TipoCadastro.Cidade);
+    private async void OnAdicionarAparelhoClicked(object? s, EventArgs e) => await AbrirModalAsync(TipoCadastro.Aparelho);
+    private async void OnAdicionarMarcaClicked(object? s, EventArgs e) => await AbrirModalAsync(TipoCadastro.Marca);
+    private async void OnAdicionarOpcaoClicked(object? s, EventArgs e) => await AbrirModalAsync(TipoCadastro.Opcao);
+
+    private async Task AbrirModalAsync(TipoCadastro tipo)
     {
-        _localidadesNovaEditar = localidades;
+        _tipoAtual = tipo;
+        lTituloModal.Text = tipo switch
+        {
+            TipoCadastro.Cidade => "Cidades",
+            TipoCadastro.Aparelho => "Aparelhos",
+            TipoCadastro.Marca => "Marcas",
+            _ => "Opções"
+        };
 
-        lTituloModalCidade.Text = localidades is null ? "Adicionar cidade" : "Editar cidade";
-        eCidade.Text = localidades?.Cidade ?? string.Empty;
-        eUF.Text = localidades?.UF ?? "SP";
-
+        eBuscaModal.Text = string.Empty;
+        await CarregarItensModalAsync();
         GridModal.IsVisible = true;
-        ModalCidade.IsVisible = true;
-        ModalAparelho.IsVisible = false;
-        ModalMarca.IsVisible = false;
-        ModalExcluirCidade.IsVisible = false;
-        eCidade.Focus();
     }
+
+    private async Task CarregarItensModalAsync()
+    {
+        _itensModal = _tipoAtual switch
+        {
+            TipoCadastro.Cidade => (await _bancoLocal.ObterLocalidadesAsync()).Select(c => new ItemLista { 
+                Id = c.Id, Titulo = c.Cidade, Detalhe = c.UF, Ativo = c.Ativo, Origem = c }).ToList(),
+
+            TipoCadastro.Aparelho => (await _bancoLocal.ObterAparelhosAsync()).Select(a => new ItemLista { 
+                Id = a.Id, Titulo = a.Nome, Ativo = a.Ativo, Origem = a }).ToList(),
+
+            TipoCadastro.Marca => (await _bancoLocal.ObterMarcasAsync()).Select(m => new ItemLista { 
+                Id = m.Id, Titulo = m.Nome, Detalhe = m.Autorizada == 1 ? "Autorizada" : "Não autorizada", 
+                Ativo = m.Ativo, CorFundo = m.Autorizada == 1 ? Color.FromArgb("#DCFCE7") : Colors.White, Origem = m }).ToList(),
+
+            TipoCadastro.Opcao => (await _bancoLocal.ObterOpcaoAsync()).OrderBy(x => x.Tipo).Select(o => new ItemLista 
+            { Id = o.Id, Titulo = o.Texto, Detalhe = o.Tipo.ToString(), PodeDesativar = false, CorFundo = CorDoTermo(o.Tipo), Origem = o }).ToList(),
+
+            _ => []
+        };
+
+        AplicarFiltro();
+    }
+
+    private static Color CorDoTermo(TipoTermo tipo) => tipo switch
+    {
+        TipoTermo.Codigo => Color.FromArgb("#DBEAFE"),
+        TipoTermo.Serie => Color.FromArgb("#FEF3C7"),
+        TipoTermo.Chave => Color.FromArgb("#F3E8FF"),
+        _ => Colors.White
+    };
+
+    private void AplicarFiltro()
+    {
+        var termo = eBuscaModal.Text?.Trim() ?? string.Empty;
+
+        var filtrados = _itensModal
+        .Where(i => i.Titulo.Contains(termo, StringComparison.CurrentCultureIgnoreCase));
+
+        cvDetalhesModal.ItemsSource = (_tipoAtual == TipoCadastro.Opcao ? filtrados : filtrados.OrderBy(i => i.Titulo)).ToList();
+
+
+        btnConfirmarModal.IsEnabled = false;
+    }
+
+    private void OnBuscaModalChanged(object? sender, TextChangedEventArgs e) => AplicarFiltro();
+
+    private void OnItemSelecionadoModal(object? sender, SelectionChangedEventArgs e)
+    {
+        btnConfirmarModal.IsEnabled = e.CurrentSelection.FirstOrDefault() is ItemLista { Ativo: true };
+    }
+    #endregion
+
+    #region ModalDetalhes
+    private void OnNovoItemClicked(object? sender, EventArgs e) => AbrirForm(null);
+
+    private void OnEditarItemClicked(object? sender, EventArgs e)
+    {
+        if ((sender as Button)?.BindingContext is ItemLista item)
+            AbrirForm(item);
+    }
+
+    private void AbrirForm(ItemLista? item)
+    {
+        _itemEdicao = item;
+        bool novo = item is null;
+
+        ModalCidade.IsVisible = _tipoAtual == TipoCadastro.Cidade;
+        ModalAparelho.IsVisible = _tipoAtual == TipoCadastro.Aparelho;
+        ModalMarca.IsVisible = _tipoAtual == TipoCadastro.Marca;
+        ModalOpcao.IsVisible = _tipoAtual == TipoCadastro.Opcao;
+
+        switch (_tipoAtual)
+        {
+            case TipoCadastro.Cidade:
+                lTituloModalCidade.Text = novo ? "Adicionar Cidade" : "Editar Cidade";
+                eCidade.Text = item?.Titulo ?? string.Empty;
+                eUF.Text = item?.Detalhe ?? "SP";
+                break;
+
+            case TipoCadastro.Aparelho:
+                lTituloModalAparelho.Text = novo ? "Adicionar Aparelho" : "Editar Aparelho";
+                eAparelho.Text = item?.Titulo ?? string.Empty;
+                pStatus.SelectedIndex = item is null || item.Ativo ? 0 : 1;
+                break;
+
+            case TipoCadastro.Marca:
+                var marca = item?.Origem as Marcas;
+                lTituloModalMarca.Text = novo ? "Adicionar Marca" : "Editar Marca";
+                eMarca.Text = marca?.Nome ?? string.Empty;
+                pStatusMarca.SelectedIndex = marca is null || marca.Ativo ? 0 : 1;
+                cbAutorizada.IsChecked = marca?.Autorizada == 1;
+                break;
+
+            case TipoCadastro.Opcao:
+                var opcao = item?.Origem as TermoEtiqueta;
+                lTituloModalOpcao.Text = novo ? "Adicionar Opção" : "Editar Opção";
+                pTipo.SelectedItem = opcao?.Tipo.ToString();
+                if (pTipo.SelectedIndex < 0)
+                    pTipo.SelectedIndex = 0;
+                eTexto.Text = opcao?.Texto ?? string.Empty;
+                break;
+        }
+
+        GridModalDet.IsVisible = true;
+    }
+
+    private void OnCancelarForm(object? sender, EventArgs e) => GridModalDet.IsVisible = false;
 
     private async void OnSalvarGridCidade(object sender, EventArgs e)
     {
@@ -292,70 +422,23 @@ public partial class ConfiguracaoPage : ContentPage
             return;
         }
 
-        string cidade = eCidade.Text.Trim();
-        string uf = (eUF.Text ?? string.Empty).Trim().ToUpper();
-
-        if (_localidadesNovaEditar is null)
+        var uf = (eUF.Text ?? string.Empty).Trim().ToUpperInvariant();
+        if (uf.Length != 2)
         {
-            await _bancoLocal.SalvarLocalidadeAsync(new Localidades { Cidade = cidade, UF = uf });
-        }
-        else
-        {
-            _localidadesNovaEditar.Cidade = cidade;
-            _localidadesNovaEditar.UF = uf;
-            await _bancoLocal.SalvarLocalidadeAsync(_localidadesNovaEditar);
+            await DisplayAlertAsync("Atenção", "Informe a UF com 2 letras.", "OK");
+            return;
         }
 
-        FecharGridModal();
-        await ListaDadosAsync(false);
-    }
-    private void OnExcluirCidadeClicked(object sender, EventArgs e)
-    {
-        if (((Button)sender).BindingContext is not Localidades localidade) return;
+        var localidade = _itemEdicao?.Origem as Localidades ?? new Localidades();
+        localidade.Cidade = eCidade.Text.Trim();
+        localidade.UF = uf;
 
-        _localidadesParaExcluir = localidade;
-        lConfirmaExclusaoCidade.Text = $"Deseja realmente excluir \"{localidade.Cidade}\"?";
+        await _bancoLocal.SalvarLocalidadeAsync(localidade);
 
-        ModalCidade.IsVisible = false;
-        ModalAparelho.IsVisible = false;
-        ModalExcluirCidade.IsVisible = true;
-        GridModal.IsVisible = true;
+        GridModalDet.IsVisible = false;
+        await CarregarItensModalAsync();
     }
 
-    private async void OnConfirmarExcluirCidade(object sender, EventArgs e)
-    {
-        if (_localidadesParaExcluir is not null)
-            await _bancoLocal.RemoverLocalidadeAsync(_localidadesParaExcluir);
-
-        FecharGridModal();
-        await ListaDadosAsync(false);
-    }
-
-
-    #endregion
-
-    #region Aparelhos
-    private void OnAdicionarAparelhoClicked(object sender, EventArgs e) => AbrirAparelhoModal();
-
-    private void OnEditarAparelhoClicked(object sender, EventArgs e)
-    {
-        if (((Button)sender).BindingContext is Aparelhos aparelho)
-            AbrirAparelhoModal(aparelho);
-    }
-    private void AbrirAparelhoModal(Aparelhos? aparelhos = null)
-    {
-        _aparelhosNovaEditar = aparelhos;
-
-        lTituloModalAparelho.Text = aparelhos is null ? "Adicionar aparelho" : "Editar aparelho";
-        eAparelho.Text = aparelhos?.Nome ?? string.Empty;
-        pStatus.SelectedIndex = aparelhos is null || aparelhos.Status == 1 ? 0 : 1;
-
-        GridModal.IsVisible = true;
-        ModalAparelho.IsVisible = true;
-        ModalMarca.IsVisible = false;
-        ModalCidade.IsVisible = false;
-        eAparelho.Focus();
-    }
     private async void OnSalvarGridAparelho(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(eAparelho.Text))
@@ -366,61 +449,15 @@ public partial class ConfiguracaoPage : ContentPage
 
         int status = pStatus.SelectedIndex == 1 ? 0 : 1;
 
-        if (_aparelhosNovaEditar is null)
-        {
-            await _bancoLocal.SalvarAparelhoAsync(new Aparelhos { Nome = eAparelho.Text.Trim(), Status = status });
-        }
-        else
-        {
-            _aparelhosNovaEditar.Nome = eAparelho.Text.Trim();
-            _aparelhosNovaEditar.Status = status;
-            await _bancoLocal.SalvarAparelhoAsync(_aparelhosNovaEditar);
-        }
+        var aparelho = _itemEdicao?.Origem as Aparelhos ?? new Aparelhos();
+        aparelho.Nome = eAparelho.Text.Trim();
 
-        FecharGridModal();
-        await ListaDadosAsync(false);
-    }
-    private async void OnAlterarStatusAparelhoClicked(object sender, EventArgs e)
-    {
-        if (((Button)sender).BindingContext is not Aparelhos aparelho) return;
-
-        bool ativar = aparelho.Status != 1;
-        string acao = ativar ? "ativar" : "desativar";
-
-        bool ok = await DisplayAlertAsync("Confirmar", $"Deseja {acao} \"{aparelho.Nome}\"?", "Sim", "Não");
-        if (!ok) return;
-
-        aparelho.Status = ativar ? 1 : 0;
         await _bancoLocal.SalvarAparelhoAsync(aparelho);
-        await ListaDadosAsync(false);
+
+        GridModalDet.IsVisible = false;
+        await CarregarItensModalAsync();
     }
 
-    #endregion
-
-    #region Marcas
-    private void OnAdicionarMarcaClicked(object sender, EventArgs e) => AbrirMarcaModal();
-
-    private void OnEditarMarcaClicked(object sender, EventArgs e)
-    {
-        if (((Button)sender).BindingContext is Marcas marca)
-            AbrirMarcaModal(marca);
-    }
-    private void AbrirMarcaModal(Marcas? marcas = null)
-    {
-        _marcasNovaEditar = marcas;
-
-        lTituloModalMarca.Text = marcas is null ? "Adicionar marca" : "Editar marca";
-        eMarca.Text = marcas?.Nome ?? string.Empty;
-        pStatusMarca.SelectedIndex = marcas is null || marcas.Status == 1 ? 0 : 1;
-
-        cbAutorizada.IsChecked = marcas?.Autorizada == 1;
-
-        GridModal.IsVisible = true;
-        ModalMarca.IsVisible = true;
-        ModalAparelho.IsVisible = false;
-        ModalCidade.IsVisible = false;
-        eMarca.Focus();
-    }
     private async void OnSalvarGridMarca(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(eMarca.Text))
@@ -429,52 +466,85 @@ public partial class ConfiguracaoPage : ContentPage
             return;
         }
 
+        var marca = _itemEdicao?.Origem as Marcas ?? new Marcas();
+        marca.Nome = eMarca.Text.Trim();
         int status = pStatusMarca.SelectedIndex == 1 ? 0 : 1;
         int autorizada = cbAutorizada.IsChecked ? 1 : 0;
 
-        if (_marcasNovaEditar is null)
-        {
-            await _bancoLocal.SalvarMarcaAsync(new Marcas { Nome = eMarca.Text.Trim(), Status = status, Autorizada = autorizada });
-        }
-        else
-        {
-            _marcasNovaEditar.Nome = eMarca.Text.Trim();
-            _marcasNovaEditar.Status = status;
-            _marcasNovaEditar.Autorizada = status;
-            await _bancoLocal.SalvarMarcaAsync(_marcasNovaEditar);
-        }
-
-        FecharGridModal();
-        await ListaDadosAsync(false);
-    }
-    private async void OnAlterarStatusMarcaClicked(object sender, EventArgs e)
-    {
-        if (((Button)sender).BindingContext is not Marcas marca) return;
-
-        bool ativar = marca.Status != 1;
-        string acao = ativar ? "ativar" : "desativar";
-
-        bool ok = await DisplayAlertAsync("Confirmar", $"Deseja {acao} \"{marca.Nome}\"?", "Sim", "Não");
-        if (!ok) return;
-
-        marca.Status = ativar ? 1 : 0;
         await _bancoLocal.SalvarMarcaAsync(marca);
-        await ListaDadosAsync(false);
+
+        GridModalDet.IsVisible = false;
+        await CarregarItensModalAsync();
+    }
+
+    private async void OnSalvarGridOpcao(object? sender, EventArgs e)
+    {
+        if (pTipo.SelectedItem is not string tipoTexto)
+        {
+            await DisplayAlertAsync("Atenção", "Selecione o tipo.", "OK");
+            return;
+        }
+
+        var texto = eTexto.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            await DisplayAlertAsync("Atenção", "Informe o texto.", "OK");
+            return;
+        }
+
+        var termo = _itemEdicao?.Origem as TermoEtiqueta ?? new TermoEtiqueta();
+        termo.Tipo = Enum.Parse<TipoTermo>(tipoTexto);
+        termo.Texto = texto;
+
+        await _bancoLocal.SalvarOpcaoAsync(termo);
+        GridModalDet.IsVisible = false;
+        await CarregarItensModalAsync();
+    }
+
+    private async void OnAlternarAtivoClicked(object? sender, EventArgs e)
+    {
+        if ((sender as Button)?.BindingContext is not ItemLista item)
+            return;
+
+        var acao = item.Ativo ? "desativar" : "ativar";
+        if (!await DisplayAlertAsync("Confirmar", $"Deseja {acao} \"{item.Titulo}\"?", "Sim", "Não"))
+            return;
+
+        await DefinirAtivoAsync(item, !item.Ativo);
+        await CarregarItensModalAsync();
+    }
+
+    private async Task DefinirAtivoAsync(ItemLista item, bool ativo)
+    {
+        if (item.Origem is not IComStatus registro)
+            return;
+
+        registro.Status = ativo ? 1 : 0;
+
+        switch (item.Origem)
+        {
+            case Aparelhos aparelho: await _bancoLocal.SalvarAparelhoAsync(aparelho); break;
+            case Marcas marca: await _bancoLocal.SalvarMarcaAsync(marca); break;
+            case Localidades cidade: await _bancoLocal.SalvarLocalidadeAsync(cidade); break;
+        }
     }
     #endregion
 
     #region Metodos genericos
     private void OnCancelarGridModal(object sender, EventArgs e)
     {
-        FecharGridModal();
+        GridModal.IsVisible = false;
     }
 
-    private void FecharGridModal()
+    private void OnCancelarGridModalDet(object sender, EventArgs e)
     {
-        GridModal.IsVisible = false;
-        _localidadesNovaEditar = null;
-        _localidadesParaExcluir = null;
-        _aparelhosNovaEditar = null;
+        _itemEdicao = null;
+        ModalAparelho.IsVisible = false;
+        ModalCidade.IsVisible = false;
+        ModalMarca.IsVisible = false;
+        ModalOpcao.IsVisible = false;
+
+        GridModalDet.IsVisible = false;
     }
     #endregion
 }
