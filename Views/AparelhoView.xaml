@@ -119,5 +119,14 @@
                 <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outros Acessórios" />
             </Border>
         </VerticalStackLayout>
+
+        <BoxView 
+            x:Name="bvSeparador"
+            Grid.Row="9"
+            Grid.ColumnSpan="13"
+            HeightRequest="1"
+            Color="#CBD5E1"
+            VerticalOptions="End" />
     </Grid>
+    
 </ContentView>

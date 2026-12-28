@@ -54,9 +54,10 @@ namespace CadastroClientes.Services
         }
 
         #region Canhoto
-        public async Task<string> GerarNroOsAsync(Os ordemServico)
+        public async Task<string> GerarNroOsAsync(IList<Os> ordens)
         {
-            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"Primeira_OS_{ordemServico.OS}.pdf");
+            var primeira = ordens.First();
+            string caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"Primeira_OS_{primeira.OS}.pdf");
             var textoCanhoto = (await _bancoLocal.ObterTextosCanhoto(1)).FirstOrDefault()?.Texto ?? string.Empty;
             var textoObsCanhoto = (await _bancoLocal.ObterTextosCanhoto(2)).FirstOrDefault()?.Texto ?? string.Empty;
 
@@ -68,7 +69,7 @@ namespace CadastroClientes.Services
 
                 var normal = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
                 var negrito = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
-                string data = ordemServico.DtaEmissao.ToString("dd/MM/yyyy");
+                string data = primeira.DtaEmissao.ToString("dd/MM/yyyy");
 
                 var cabecalho = new Table(UnitValue.CreatePercentArray(new float[] { 3, 1 })).UseAllAvailableWidth();
 
@@ -79,7 +80,7 @@ namespace CadastroClientes.Services
                 .Add(new Paragraph(txt).SetFont(fonte).SetFontSize(tam).SetTextAlignment(iText.Layout.Properties.TextAlignment.RIGHT));
 
                 cabecalho.AddCell(Esq("ELECON ASSISTÊNCIA TÉCNICA", 16, negrito));
-                cabecalho.AddCell(Dir($"OS {ordemServico.OS}", 16, negrito).SetFontColor(new DeviceRgb(255, 0, 0)));
+                cabecalho.AddCell(Dir($"OS {primeira.OS}", 16, negrito).SetFontColor(new DeviceRgb(255, 0, 0)));
 
                 cabecalho.AddCell(Esq("Rua Santa Cruz, 781 - Centro - Itu/SP\n" +
                     "Fones: (11) 4023-0188 - (11) 4023-5945 / Whats 96477-4702", 9, normal));
@@ -90,8 +91,15 @@ namespace CadastroClientes.Services
 
                 doc.Add(cabecalho);
 
-                doc.Add(new Paragraph($"APARELHO: {ordemServico.MarcaAparelhoTexto}").SetFont(negrito).SetFontSize(14)
-                    .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER).SetMarginTop(15));
+                int indice = 0;
+                foreach (var os in ordens)
+                {
+                    doc.Add(new Paragraph($"APARELHO: {os.MarcaAparelhoTexto}").SetFont(negrito)
+                        .SetFontSize(14).SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER)
+                        .SetMarginTop(indice == 0 ? 15 : 4));
+
+                    indice++;
+                }
 
                 doc.Add(new Paragraph(textoCanhoto).SetFont(normal).SetFontSize(10).SetMarginTop(10));
 
@@ -109,7 +117,7 @@ namespace CadastroClientes.Services
                     cell.Add(new Paragraph($"Ordem de Serviço").SetFont(normal).SetFontSize(10)
                         .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER));
 
-                    cell.Add(new Paragraph($"{ordemServico.OS}").SetFont(negrito).SetFontColor(new DeviceRgb(255,0,0)).SetFontSize(20)
+                    cell.Add(new Paragraph($"{primeira.OS}").SetFont(negrito).SetFontColor(new DeviceRgb(255,0,0)).SetFontSize(20)
                         .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER));
                     return cell;
                 }

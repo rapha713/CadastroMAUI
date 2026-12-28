@@ -159,21 +159,21 @@
                     <VerticalStackLayout x:Name="cAddAp" Grid.Row="3" Spacing="5">
                         <Label x:Name="lblAddAp" Text="Adicionar Aparelho" Style="{StaticResource LabelCampo}" />
                         <Border x:Name="bdAddAp" Style="{StaticResource BordaCampo}" BackgroundColor="White" >
-                            <Button Text="Adicionar" Style="{StaticResource BotaoImprimir}" x:Name="btnAddAp" />
+                            <Button Text="Adicionar" Style="{StaticResource BotaoImprimir}" x:Name="btnAddAp" Clicked="OnAdicionarAparelho" />
                         </Border>
                     </VerticalStackLayout>
 
                     <VerticalStackLayout x:Name="cRemAp" Grid.Row="3" Spacing="5">
                         <Label x:Name="lblRemAp" Text="Remover Aparelho" Style="{StaticResource LabelCampo}" />
                         <Border x:Name="bdRemAp" Style="{StaticResource BordaCampo}" BackgroundColor="White">
-                            <Button Text="Remover" Style="{StaticResource BotaoVermelho}" x:Name="btnRemAp" />
+                            <Button Text="Remover" Style="{StaticResource BotaoVermelho}" x:Name="btnRemAp" Clicked="OnRemoverAparelho"  />
                         </Border>
                     </VerticalStackLayout>
 
                     <!-- Linha 4 -->
-                    <!--<VerticalStackLayout x:Name="listaAparelhos" Grid.Row="3" Grid.ColumnSpan="12" Spacing="16" />-->
+                    <VerticalStackLayout x:Name="listaAparelhos" Grid.Row="3" Grid.ColumnSpan="12" Spacing="16" />
                     
-                    <VerticalStackLayout x:Name="cAparelho" Grid.Row="3" Spacing="5">
+                    <!--<VerticalStackLayout x:Name="cAparelho" Grid.Row="3" Spacing="5">
                         <Label Text="Aparelho" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
                             <Picker x:Name="pAparelho" Style="{StaticResource PickerCampo}" ItemDisplayBinding="{Binding Nome}" />
@@ -203,7 +203,7 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Linha 5 -->
+                    --><!-- Linha 5 --><!--
                     <VerticalStackLayout x:Name="cDefeito" Grid.Row="4" Spacing="5">
                         <Label Text="Defeito" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
@@ -212,7 +212,7 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Linha 6 -->
+                    --><!-- Linha 6 --><!--
                     <VerticalStackLayout x:Name="cCondAparelho" Grid.Row="5" Spacing="5">
                         <Label Text="Condição do Aparelho" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}">
@@ -220,7 +220,7 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Linha 7 -->
+                    --><!-- Linha 7 --><!--
                     <VerticalStackLayout x:Name="cGarantia" Grid.Row="6" Spacing="5">
                         <Label Text="Garantia" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
@@ -266,7 +266,7 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Linha 8 -->
+                    --><!-- Linha 8 --><!--
                     <VerticalStackLayout x:Name="cCabo" Grid.Row="7" Spacing="5">
                         <Label x:Name="lCabo" Text="Cabo AC" Style="{StaticResource LabelCampo}" />
                         <Border Style="{StaticResource BordaCampo}" WidthRequest="40" HorizontalOptions="Start">
@@ -307,10 +307,10 @@
                         <Border Style="{StaticResource BordaCampo}">
                             <Entry x:Name="eOutroAcess" Style="{StaticResource EntryCampo}" Placeholder="Outros Acessórios" />
                         </Border>
-                    </VerticalStackLayout>
+                    </VerticalStackLayout>-->
 
                     <!-- Botões -->
-                    <HorizontalStackLayout x:Name="cBotoes" Grid.Row="8" Spacing="15">
+                    <HorizontalStackLayout x:Name="cBotoes" Grid.Row="5" Spacing="15">
 
                         <Grid>
                             <Button x:Name="btnCadastrar" Text="Cadastrar" Style="{StaticResource BotaoAzul}" Clicked="OnCadastrarClicked" />

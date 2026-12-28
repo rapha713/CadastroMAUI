@@ -18,6 +18,10 @@ public partial class CadastroClientePage : ContentPage
     private List<Cliente> _clientesModal = new();
     private Cliente? _clienteSelecionado;
     private bool _confirmandoSaida;
+    private List<ItemLista> _aparelhos = new();
+    private List<ItemLista> _marcas = new();
+    private AparelhoView? _aparelhoFoto;
+    private IEnumerable<AparelhoView> Aparelhos => listaAparelhos.Children.OfType<AparelhoView>();
 
     public CadastroClientePage(ApiService apiService, RelatorioService relatorioService)
 	{
@@ -27,10 +31,8 @@ public partial class CadastroClientePage : ContentPage
         _relatorioService = relatorioService;
         _paresData = new()
         {
-            [pCompra] = eCompra,
             [pEmissao] = eEmissao
         };
-        pCompra.MaximumDate = DateTime.Today;
         pEmissao.Date = DateTime.Today;
         eEmissao.Text = DateTime.Today.ToString("dd/MM/yyyy");
         AplicarPermissoes();
@@ -85,6 +87,9 @@ public partial class CadastroClientePage : ContentPage
 
     private async Task ListaDadosAsync(bool online)
     {
+        if (listaAparelhos.Count > 0)
+            return;
+
         try
         {
             var cidades = await _bancoLocal.ObterLocalidadesAsync();
@@ -94,8 +99,9 @@ public partial class CadastroClientePage : ContentPage
             ListasDados.Carregar(cidades, aparelhos, marcas);
 
             pCidade.ItemsSource = ListasDados.Cidades.ToList();
-            pAparelho.ItemsSource = ListasDados.Aparelhos.ToList();
-            pMarca.ItemsSource = ListasDados.Marcas.OrderBy(x => x.Nome).ToList();
+            _aparelhos = ListasDados.Aparelhos.ToList();
+            _marcas = ListasDados.Marcas.OrderBy(x => x.Nome).ToList();
+            AdicionarAparelho();
         }
         catch (Exception ex)
         {
@@ -188,11 +194,6 @@ public partial class CadastroClientePage : ContentPage
     private void OnTelefoneCompleted(object sender, EventArgs e) => eEmissao.Focus();
     private void OnEmissaoCompleted(object sender, EventArgs e) => eEndereco.Focus();
     private void OnEnderecoCompleted(object sender, EventArgs e) => eBairro.Focus();
-    private void OnCodigoCompleted(object sender, EventArgs e) => eSerie.Focus();
-    private void OnSerieCompleted(object sender, EventArgs e) => eDefeito.Focus();
-    private void OnDefeitoCompleted(object sender, EventArgs e) => eCondAparelho.Focus();
-    private void OnRevendaCompleted(object sender, EventArgs e) => eNroNf.Focus();
-    private void OnNroNfCompleted(object sender, EventArgs e) => eCompra.Focus();
 
     private void LimparCamposCliente()
     {
@@ -213,18 +214,8 @@ public partial class CadastroClientePage : ContentPage
         string nome = eNome.Text?.Trim() ?? string.Empty;
         string telefone = Mascara.SomenteDigitos(eTelefone.Text);
         string cep = Mascara.SomenteDigitos(eCep.Text);
-        DateTime emissao = eEmissao.Text != null && DateTime.TryParse(eEmissao.Text, out var parsedEmissao) ? parsedEmissao : DateTime.Now;
-        DateTime compra = eCompra.Text != null && DateTime.TryParse(eCompra.Text, out var parsedCompra) ? parsedCompra : DateTime.MinValue;
-
-        bool garantia = cbGarantia.IsChecked;
-        bool caboAc = cbCabo.IsChecked;
-        bool controle = cbControle.IsChecked;
-        bool baseT = cbBase.IsChecked;
-        bool suporte = cbSuporte.IsChecked;
-        bool caixaAc = cbCaixaAc.IsChecked;
-        string outroAcessorio = eOutroAcess.Text?.Trim() ?? string.Empty;
-
-        bool acessorio = false;
+        DateTime emissao = DateTime.TryParseExact(eEmissao.Text, "dd/MM/yyyy",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var data) ? data : DateTime.Now;
 
         if (string.IsNullOrWhiteSpace(nome))
         {
@@ -247,33 +238,14 @@ public partial class CadastroClientePage : ContentPage
             return;
         }
 
-        if (pAparelho.SelectedItem is not ItemLista aparelho)
+        foreach (var view in Aparelhos)
         {
-            await DisplayAlertAsync("Erro", "Informe o aparelho.", "OK");
-            pAparelho.Focus();
-            return;
+            if (view.Validar() is string erro)
+            {
+                await DisplayAlertAsync("Erro", erro, "OK");
+                return;
+            }
         }
-
-        if (pMarca.SelectedItem is not ItemLista marca)
-        {
-            await DisplayAlertAsync("Erro", "Informe a marca.", "OK");
-            pMarca.Focus();
-            return;
-        }
-
-        if (emissao == DateTime.MinValue)
-        {
-            await DisplayAlertAsync("Erro", "Informe a data de emissão.", "OK");
-            eEmissao.Focus();
-            return;
-        }
-
-        if (caboAc || controle || baseT || suporte || caixaAc || !string.IsNullOrWhiteSpace(outroAcessorio))
-            acessorio = true;
-
-        int idCidade = cidade.Id;
-        int idAparelho = aparelho.Id;
-        int idMarca = marca.Id;
 
         MostrarCarregando(true);
         try
@@ -295,7 +267,7 @@ public partial class CadastroClientePage : ContentPage
                     Telefone = telefone,
                     Endereco = eEndereco.Text?.Trim(),
                     Bairro = eBairro.Text?.Trim(),
-                    Cidade = idCidade,
+                    Cidade = cidade.Id,
                     CEP = int.TryParse(cep, out var c) ? c : null,
                 };
 
@@ -303,48 +275,25 @@ public partial class CadastroClientePage : ContentPage
                 idCli = cliente.IdCliente;
             }
 
-            var ordemServico = new Os
-            {
-                IdCliente = idCli,
-                DtaEmissao = emissao,
-                Aparelho = idAparelho,
-                Marca = idMarca,
-                Codigo = eCodigo.Text?.Trim(),
-                NroSerie = eSerie.Text?.Trim(),
-                Defeito = eDefeito.Text?.Trim(),
-                CondAparelho = eCondAparelho.Text?.Trim(),
-                Garantia = garantia,
-                Revenda = eRevenda.Text?.Trim(),
-                NroNf = eNroNf.Text?.Trim(),
-                DtaCompra = compra,
-                Acessorio = acessorio,
-                CaboAc = caboAc,
-                CR = controle,
-                Base = baseT,
-                Suporte = suporte,
-                CaixaAcust = caixaAc,
-                Outros = outroAcessorio,
-                Externo = externo,
-                Andamento = "Cadastrado"
-            };
+            var ordens = Aparelhos.Select(view => view.CriarOs(idCli, emissao, externo)).ToList();
 
-            int numeroOs = ordemServico.OS;
+            int numeroOs = await _bancoLocal.SalvarOSAsync(ordens);
 
             await DisplayAlertAsync("Sucesso", $"Cliente salvo com a OS {numeroOs}!", "OK");
             btnCadastrar.IsEnabled = true;
 
             try
             {
-                string caminho = await _relatorioService.GerarNroOsAsync(ordemServico);
-
+                var caminho = await _relatorioService.GerarNroOsAsync(ordens);
                 await Launcher.Default.OpenAsync(
-                    new OpenFileRequest($"OS {ordemServico.OS}", new ReadOnlyFile(caminho)));
+                    new OpenFileRequest($"OS {numeroOs}", new ReadOnlyFile(caminho)));
             }
             catch (Exception ex)
             {
                 await DisplayAlertAsync("Erro", $"Não foi possível gerar a OS: {ex.Message}", "OK");
             }
 
+            await DisplayAlertAsync("Sucesso", "Cadastro concluído!", "OK");
             LimparCampos();
             await Shell.Current.GoToAsync(nameof(ClientesPage));
         }
@@ -375,27 +324,10 @@ public partial class CadastroClientePage : ContentPage
     private void LimparCampos()
     {
         cbExterno.IsChecked = false;
-        eNome.Text = string.Empty;
-        eTelefone.Text = string.Empty;
-        eCep.Text = string.Empty;
-        pAparelho.SelectedItem = null;
-        eTelefone.Text = string.Empty;
-        eEndereco.Text = string.Empty;
-        eBairro.Text = string.Empty;
-        pAparelho.SelectedItem = null;
-        eCodigo.Text = string.Empty;
-        eSerie.Text = string.Empty;
-        eDefeito.Text = string.Empty;
-        eCondAparelho.Text = string.Empty;
-        eRevenda.Text = string.Empty;
-        eNroNf.Text = string.Empty;
-        cbCabo.IsChecked = false;
-        cbControle.IsChecked = false;
-        cbBase.IsChecked = false;
-        cbSuporte.IsChecked = false;
-        cbCaixaAc.IsChecked = false;
-        eOutroAcess.Text = string.Empty;
+        LimparCamposCliente();
         _clienteSelecionado = null;
+        listaAparelhos.Clear();
+        AdicionarAparelho();
     }
     #endregion
 
@@ -423,207 +355,68 @@ public partial class CadastroClientePage : ContentPage
 
     private void AplicarLayout(bool compacto)
     {
+        GridCampos.RowDefinitions = CriarLinhas(compacto ? 10 : 6);
+        GridCampos.RowSpacing = compacto ? 18 : 35;
+        Formulario.Padding = new Thickness(compacto ? 15 : 50);
+        lblTitulo.FontSize = compacto ? 24 : 30;
+        lblTitulo.Margin = new Thickness(0, compacto ? 15 : 30, 0, 0);
+
         if (compacto)
         {
-            GridCampos.RowDefinitions = CriarLinhas(17);
-            GridCampos.RowSpacing = 18;
-            Formulario.Padding = new Thickness(15);
-
-            lblTitulo.FontSize = 24;
-            lblTitulo.Margin = new Thickness(0, 15, 0, 0);
-
-            Posicionar(cOs, new(0, 0, 6)); //Linha, Coluna e Tamanho (Span)
+            Posicionar(cOs, new(0, 0, 6));
             Posicionar(cExterno, new(0, 6, 6));
-
             Posicionar(cClienteExistente, new(1, 0, 6));
             Posicionar(cNovoCliente, new(1, 6, 6));
-
-            lCliExistente.Text = "Cliente exis.";
-
             Posicionar(cNome, new(2, 0, 12));
-
             Posicionar(cTelefone, new(3, 0, 6));
             Posicionar(cEmissao, new(3, 6, 6));
-
-            //eEmissao.Margin = new Thickness(10, 0, 0, 0);
-
             Posicionar(cCep, new(4, 0, 5));
             Posicionar(cCidade, new(4, 5, 7));
             Posicionar(cEndereco, new(5, 0, 12));
             Posicionar(cBairro, new(6, 0, 12));
-
-            cFoto.IsVisible = true;
-            Posicionar(cFoto, new(7, 0, 3));
-            bdPhoto.HorizontalOptions = LayoutOptions.Start;
-            bdPhoto.WidthRequest = 50;
-            bdPhoto.HeightRequest = 45;
-            icPhoto.WidthRequest = 30;
-            icPhoto.HeightRequest = 45;
-
-            lblAddAp.Text = "+ Aparelho";
-            Posicionar(cAddAp, new(7, 3, 4));
-            lblRemAp.Text = "- Aparelho";
-            Posicionar(cRemAp, new(7, 7, 4));
-
-            Posicionar(cAparelho, new(8, 0, 6));
-            Posicionar(cMarca, new(8, 6, 6));
-
-            Posicionar(cCodigo, new(9, 0, 6));
-            Posicionar(cSerie, new(9, 6, 6));
-
-            Posicionar(cDefeito, new(10, 0, 12));
-
-            Posicionar(cCondAparelho, new(11, 0, 12));
-
-            Posicionar(cGarantia, new(12, 0, 4));
-            Posicionar(cRevenda, new(12, 4, 8));
-
-            Posicionar(cNroNf, new(13, 0, 6));
-            Posicionar(cCompra, new(13, 6, 6));
-
-            Posicionar(cCabo, new(14, 0, 3));
-            Posicionar(cControle, new(14, 3, 3));
-            Posicionar(cBase, new(14, 6, 3));
-            Posicionar(cSuporte, new(14, 9, 3));
-
-            Posicionar(cCaixaAc, new(15, 0, 4));
-            Posicionar(cOutroAcess, new(15, 4, 8));
-
-            lCabo.Text = "Cabo";
-            lControle.Text = "CR";
-            lSuporte.Text = "Sup.";
-            lCaixa.Text = "Cx Acus";
-            lOutroAcess.Text = "Outros";
-            eOutroAcess.Placeholder = "Outros";
-
-            Posicionar(cBotoes, new(16, 0, 12));
-            cBotoes.HorizontalOptions = LayoutOptions.Start;
-
-            bEmissao.WidthRequest = 130;
-            bEmissao.HorizontalOptions = LayoutOptions.Start;
-            eEmissao.Margin = new Thickness(0, 0, 0, 0);
-            eEmissao.WidthRequest = 100;
-            grIconeData.WidthRequest = 25;
-            lblIconeData.HorizontalOptions = LayoutOptions.Start;
-            lblIconeData.VerticalOptions = LayoutOptions.Center;
-
-            bCompra.WidthRequest = 130;
-            bCompra.HorizontalOptions = LayoutOptions.Start;
-            eCompra.Margin = new Thickness(0, 0, 0, 0);
-            eCompra.WidthRequest = 100;
-            grIconeCompra.WidthRequest = 25;
-            lblIconeCompra.HorizontalOptions = LayoutOptions.Start;
-            lblIconeCompra.VerticalOptions = LayoutOptions.Center;
+            Posicionar(cAddAp, new(7, 0, 6));
+            Posicionar(cRemAp, new(7, 6, 6));
+            Posicionar(listaAparelhos, new(8, 0, 12));
+            Posicionar(cBotoes, new(9, 0, 12));
         }
         else
         {
-            GridCampos.RowDefinitions = CriarLinhas(10);
-            GridCampos.RowSpacing = 35;
-            Formulario.Padding = new Thickness(50);
-
-            lblTitulo.FontSize = 30;
-            lblTitulo.Margin = new Thickness(0, 30, 0, 0);
-
             Posicionar(cOs, new(0, 0, 2));
             Posicionar(cExterno, new(0, 2, 2));
             Posicionar(cClienteExistente, new(0, 4, 4));
             Posicionar(cNovoCliente, new(0, 8, 4));
-
             Posicionar(cNome, new(1, 0, 6));
             Posicionar(cTelefone, new(1, 6, 3));
             Posicionar(cEmissao, new(1, 9, 3));
-            
             Posicionar(cCep, new(2, 0, 1));
             Posicionar(cEndereco, new(2, 1, 6));
             Posicionar(cBairro, new(2, 7, 3));
             Posicionar(cCidade, new(2, 10, 2));
-
             Posicionar(cAddAp, new(3, 0, 6));
-            Posicionar(cRemAp, new(3, 6, 12));
-
-            Posicionar(cAparelho, new(4, 0, 2));
-            Posicionar(cMarca, new(4, 2, 2));
-            Posicionar(cCodigo, new(4, 4, 4));
-            Posicionar(cSerie, new(4, 8, 4));
-
-            Posicionar(cDefeito, new(5, 0, 12));
-            Posicionar(cCondAparelho, new(6, 0, 12));
-
-            Posicionar(cGarantia, new(7, 0, 2));
-            Posicionar(cRevenda, new(7, 2, 3));
-            Posicionar(cNroNf, new(7, 5, 4));
-            Posicionar(cCompra, new(7, 9, 3));
-            Posicionar(cCabo, new(8, 0, 1));
-
-            Posicionar(cControle, new(8, 1, 1));
-            Posicionar(cBase, new(8, 2, 1));
-            Posicionar(cSuporte, new(8, 3, 1));
-            Posicionar(cCaixaAc, new(8, 4, 2));
-            Posicionar(cOutroAcess, new(8, 5, 5));
-
-            Posicionar(cBotoes, new(9, 0, 12));
-            cBotoes.HorizontalOptions = LayoutOptions.End;
-
-            cFoto.IsVisible = false;
-
-            lCliExistente.Text = "Cliente existente";
-            eEmissao.Margin = new Thickness(50, 0, 0, 0);
-            lCabo.Text = "Cabo AC";
-            lControle.Text = "Controle";
-            lSuporte.Text = "Suporte";
-            lCaixa.Text = "Caixa Acus";
-            lOutroAcess.Text = "Outros Acessórios";
-            eOutroAcess.Placeholder = "Outros Acessórios";
-
-            bEmissao.WidthRequest = 150;
-            bEmissao.HorizontalOptions = LayoutOptions.Start;
-            eEmissao.Margin = new Thickness(50, 0, 0, 0);
-            eEmissao.WidthRequest = 145;
-            grIconeData.WidthRequest = 40;
-            lblIconeData.HorizontalOptions = LayoutOptions.Center;
-            lblIconeData.VerticalOptions = LayoutOptions.Center;
-
-            bCompra.WidthRequest = 150;
-            bCompra.HorizontalOptions = LayoutOptions.Start;
-            eCompra.WidthRequest = 145;
-
-            bCompra.WidthRequest = 150;
-            bCompra.HorizontalOptions = LayoutOptions.Start;
-            eCompra.Margin = new Thickness(50, 0, 0, 0);
-            eCompra.WidthRequest = 145;
-            grIconeCompra.WidthRequest = 40;
-            lblIconeCompra.HorizontalOptions = LayoutOptions.Center;
-            lblIconeCompra.VerticalOptions = LayoutOptions.Center;
+            Posicionar(cRemAp, new(3, 6, 6));
+            Posicionar(listaAparelhos, new(4, 0, 12));
+            Posicionar(cBotoes, new(5, 0, 12));
         }
+
+        lCliExistente.Text = compacto ? "Cliente exis." : "Cliente existente";
+        lblAddAp.Text = compacto ? "+ Aparelho" : "Adicionar Aparelho";
+        lblRemAp.Text = compacto ? "- Aparelho" : "Remover Aparelho";
+        cBotoes.HorizontalOptions = compacto ? LayoutOptions.Start : LayoutOptions.End;
+
+        bEmissao.WidthRequest = compacto ? 130 : 150;
+        bEmissao.HorizontalOptions = LayoutOptions.Start;
+        eEmissao.Margin = new Thickness(compacto ? 0 : 50, 0, 0, 0);
+        eEmissao.WidthRequest = compacto ? 100 : 145;
+        grIconeData.WidthRequest = compacto ? 25 : 40;
+        lblIconeData.HorizontalOptions = compacto ? LayoutOptions.Start : LayoutOptions.Center;
+        lblIconeData.VerticalOptions = LayoutOptions.Center;
+
+        foreach (var view in Aparelhos)
+            view.AplicarLayout(compacto);
     }
     #endregion
 
     #region Metodos Auxiliares
-    private void onGarantia_Changed(object sender, CheckedChangedEventArgs e)
-    {
-        bool garantia = e.Value;
-        var fundo = garantia ? Colors.White : Colors.LightGray;
-
-        eRevenda.IsEnabled = garantia;
-        eRevenda.BackgroundColor = fundo;
-
-        eNroNf.IsEnabled = garantia;
-        eNroNf.BackgroundColor = fundo;
-
-        eCompra.IsEnabled = garantia;
-        pCompra.IsEnabled = garantia;
-        bCompra.BackgroundColor = fundo;
-        lblIconeCompra.Opacity = garantia ? 1 : 0.4;
-
-        if (!garantia)
-        {
-            eRevenda.Text = string.Empty;
-            eNroNf.Text = string.Empty;
-            eCompra.Text = string.Empty;
-            pCompra.Date = null;
-        }
-    }
-
     private void OnDataSelecionada(object? sender, DateChangedEventArgs e)
     {
         if (sender is not DatePicker picker)
@@ -721,8 +514,7 @@ public partial class CadastroClientePage : ContentPage
 
             var chaves = termos.Where(t => t.Tipo == TipoTermo.Chave)
                    .Select(t => t.Texto)
-                   .Concat(pMarca.ItemsSource?.OfType<ItemLista>().Select(m => m.Nome)
-                           ?? Enumerable.Empty<string>())
+                   .Concat(_marcas.Select(m => m.Nome))
                    .Where(t => !string.IsNullOrWhiteSpace(t))
                    .Select(Normalizar)
                    .Distinct()
@@ -775,19 +567,47 @@ public partial class CadastroClientePage : ContentPage
         }
     }
 
+    private void AdicionarAparelho()
+    {
+        var view = new AparelhoView(_aparelhos, _marcas);
+        view.FotoSolicitada += (s, e) =>
+        {
+            _aparelhoFoto = view;
+            OnCapturarFotoClicked(s, e);
+        };
+        view.AplicarLayout(_compacto ?? false);
+        listaAparelhos.Add(view);
+        btnRemAp.IsEnabled = listaAparelhos.Count > 1;
+    }
+
+    private void OnAdicionarAparelho(object? sender, EventArgs e) => AdicionarAparelho();
+
+    private async void OnRemoverAparelho(object? sender, EventArgs e)
+    {
+        if (listaAparelhos.Count <= 1 ||
+            !await DisplayAlertAsync("Remover", "Remover o último aparelho?", "Sim", "Não"))
+            return;
+
+        listaAparelhos.RemoveAt(listaAparelhos.Count - 1);
+        btnRemAp.IsEnabled = listaAparelhos.Count > 1;
+    }
+
     private void PreencherCampos(string texto, List<string> linhas, IEnumerable<TermoEtiqueta> termos)
     {
-        var textoNormalizado = Normalizar(texto);
+        if (_aparelhoFoto is null)
+            return;
 
-        var marca = pMarca.ItemsSource?.OfType<ItemLista>().FirstOrDefault(m =>
-            !string.IsNullOrWhiteSpace(m.Nome) &&
-            ContemPalavra(textoNormalizado, Normalizar(m.Nome).Split(' ')[0]));
+        var normalizado = Normalizar(texto);
+        var marca = _marcas.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.Nome) &&
+            ContemPalavra(normalizado, Normalizar(m.Nome).Split(' ')[0]));
 
         if (marca is not null)
-            pMarca.SelectedItem = marca;
+            _aparelhoFoto.CampoMarca.SelectedItem = marca;
 
-        eCodigo.Text = BuscarPorTermos(linhas, termos, TipoTermo.Codigo) ?? eCodigo.Text;
-        eSerie.Text = BuscarPorTermos(linhas, termos, TipoTermo.Serie) ?? eSerie.Text;
+        var codigo = _aparelhoFoto.CampoCodigo;
+        var serie = _aparelhoFoto.CampoSerie;
+        codigo.Text = BuscarPorTermos(linhas, termos, TipoTermo.Codigo) ?? codigo.Text;
+        serie.Text = BuscarPorTermos(linhas, termos, TipoTermo.Serie) ?? serie.Text;
     }
 
     private static bool ContemPalavra(string texto, string palavra) =>

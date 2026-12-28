@@ -106,7 +106,7 @@ public partial class AparelhoView : ContentView
     public void AplicarLayout(bool compacto)
     {
         GridAparelho.RowDefinitions.Clear();
-        for (var i = 0; i < (compacto ? 9 : 5); i++)
+        for (var i = 0; i < (compacto ? 10 : 6); i++)
             GridAparelho.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
         GridAparelho.RowSpacing = compacto ? 18 : 35;
@@ -124,6 +124,7 @@ public partial class AparelhoView : ContentView
             Posicionar(cCabo, 7, 0, 3); Posicionar(cControle, 7, 3, 3);
             Posicionar(cBase, 7, 6, 3); Posicionar(cSuporte, 7, 9, 3);
             Posicionar(cCaixaAc, 8, 0, 4); Posicionar(cOutroAcess, 8, 4, 8);
+            Posicionar(bvSeparador, 9, 0, 12);
         }
         else
         {
@@ -136,6 +137,7 @@ public partial class AparelhoView : ContentView
             Posicionar(cCabo, 4, 0, 1); Posicionar(cControle, 4, 1, 1);
             Posicionar(cBase, 4, 2, 1); Posicionar(cSuporte, 4, 3, 1);
             Posicionar(cCaixaAc, 4, 4, 2); Posicionar(cOutroAcess, 4, 6, 6);
+            Posicionar(bvSeparador, 5, 0, 12);
         }
 
         bdPhoto.HorizontalOptions = LayoutOptions.Start;
@@ -156,5 +158,6 @@ public partial class AparelhoView : ContentView
         eCompra.WidthRequest = compacto ? 100 : 145;
         grIconeCompra.WidthRequest = compacto ? 25 : 40;
         lblIconeCompra.HorizontalOptions = compacto ? LayoutOptions.Start : LayoutOptions.Center;
+        bvSeparador.WidthRequest = compacto ? 250 : 950;
     }
 }

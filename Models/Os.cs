@@ -6,6 +6,9 @@ namespace CadastroClientes.Models
     public class Os
     {
         [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
+
+        [Indexed]
         public int OS { get; set; }
         [NotNull]
         public int IdCliente { get; set; }
